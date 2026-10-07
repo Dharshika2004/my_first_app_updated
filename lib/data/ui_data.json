@@ -1,0 +1,507 @@
+{
+  "page4": {
+    "title": "Previous Page"
+  },
+
+  "page5": {
+    "title": "Fitness",
+    "courseCount": "5 Courses",
+    "description": "These are the courses related to fitness and training, browse through this category and explore your choice of course.",
+    "courses": [
+      {
+        "name": "Strength Training Course",
+        "cost": "5,999",
+        "duration": "6 Months",
+        "image": "assets/images/strength_training.png"
+      },
+      {
+        "name": "Strength & Conditioning",
+        "cost": "5,999",
+        "duration": "6 Months",
+        "image": "assets/images/strength_conditioning.png"
+      },
+      {
+        "name": "Personal Trainer Course",
+        "cost": "5,999",
+        "duration": "6 Months",
+        "image": "assets/images/personal_trainer.png"
+      },
+      {
+        "name": "Fitness Therapy",
+        "cost": "5,999",
+        "duration": "6 Months",
+        "image": "assets/images/fitness_therapy.png"
+      },
+      {
+        "name": "Corrective Exercise",
+        "cost": "5,999",
+        "duration": "6 Months",
+        "image": "assets/images/corrective_exercise.png"
+      }
+    ]
+  },
+
+  "page6": {
+    "courseName": "Strength & Conditioning Course",
+    "cost": "5,999",
+    "duration": "6 Months",
+    "courseImage": "assets/images/strength_conditioning.png",
+    "promo": "PROMODEAL60 Applied",
+
+    "billingBreakdown": [
+      {
+        "label": "Original Subtotal",
+        "value": "$129.99"
+      },
+      {
+        "label": "Course Discount",
+        "value": "-$20.00"
+      },
+      {
+        "label": "Promo Code Discount",
+        "value": "-$60.00"
+      },
+      {
+        "label": "Wallet Credit Applied",
+        "value": "-$10.00"
+      },
+      {
+        "label": "GST (Tax 18%)",
+        "value": "$129.99"
+      }
+    ],
+
+    "paymentMethods": [
+      {
+        "name": "UPI (Google Pay, PhonePe)",
+        "logos": [
+          "assets/images/upi.png"
+        ]
+      },
+      {
+        "name": "Credit or Debit Card",
+        "logos": [
+          "assets/images/mc_symbol_SVG.svg",
+          "assets/images/visa.png",
+          "assets/images/rupay.png"
+        ]
+      },
+      {
+        "name": "Net Banking",
+        "logos": []
+      }
+    ]
+  },
+
+  "page7": {
+    "title": "Strength Masterclass",
+    "courseTitle": "Strength & Conditioning",
+    "videoUrl": "https://thsolutions.in/Fitness.mp4",
+
+    "lessons": [
+      {
+        "id": "1.1",
+        "title": "Introduction to Layout Rules",
+        "description": "Learn the basic concepts and fundamentals of layout rules.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "1.2",
+        "title": "Basic Layout Principles",
+        "description": "Understand the basic principles used to create clear and structured layouts.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "1.3",
+        "title": "Applying Layout Rules",
+        "description": "Learn how to apply layout rules when creating structured interface designs.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "2.1",
+        "title": "Principles of Focal Points",
+        "description": "Learn how focal points help guide attention and create visual importance in a design.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "2.2",
+        "title": "Typography Scale Dynamics",
+        "description": "Understand typography scale and how size and weight create hierarchy in interfaces.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "2.3",
+        "title": "Contrast & Balance",
+        "description": "Learn how contrast and balance can improve clarity and visual structure.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "2.4",
+        "title": "Visual Weight & Spacing",
+        "description": "Understand visual weight and spacing to create balanced and readable layouts.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "3.1",
+        "title": "Grid Fundamentals",
+        "description": "Learn the fundamental concepts of grids and how they organize interface elements.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "3.2",
+        "title": "Alignment Systems",
+        "description": "Understand alignment systems and how they help maintain consistency across layouts.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "3.3",
+        "title": "Advanced Grid Usage",
+        "description": "Learn advanced ways to use grids for structured and consistent interface layouts.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "4.1",
+        "title": "Responsive Design Basics",
+        "description": "Learn the basic concepts of responsive design and adapting layouts to different screens.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "4.2",
+        "title": "Mobile Layout Formats",
+        "description": "Understand mobile layout formats and how content can be arranged for smaller screens.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      },
+      {
+        "id": "4.3",
+        "title": "Responsive Components",
+        "description": "Learn how responsive components adapt their layout and structure across screen sizes.",
+        "videoUrl": "https://thsolutions.in/Fitness.mp4"
+      }
+    ],
+
+    "previousButton": "Previous Lesson",
+    "nextButton": "Next Lesson"
+  },
+
+  "page8": {
+    "title": "Course Syllabus",
+    "progressTitle": "Course Progress",
+    "progressPercent": "65% Complete",
+    "progressValue": 0.65,
+    "lessonsFinished": "8 of 12 lessons finished",
+
+    "modules": [
+      {
+        "id": 1,
+        "title": "Module 1: Layout Rules",
+        "totalLessons": 3,
+
+        "lessons": [
+          {
+            "id": "1.1",
+            "title": "Introduction to Layout Rules",
+            "time": "12 mins",
+            "description": "Learn the basic concepts and fundamentals of layout rules.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "1.2",
+            "title": "Basic Layout Principles",
+            "time": "15 mins",
+            "description": "Understand the basic principles used to create clear and structured layouts.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "1.3",
+            "title": "Applying Layout Rules",
+            "time": "18 mins",
+            "description": "Learn how to apply layout rules when creating structured interface designs.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          }
+        ]
+      },
+
+      {
+        "id": 2,
+        "title": "Module 2: Visual Hierarchy",
+        "totalLessons": 4,
+
+        "lessons": [
+          {
+            "id": "2.1",
+            "title": "Principles of Focal Points",
+            "time": "12 mins",
+            "description": "Learn how focal points help guide attention and create visual importance in a design.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "2.2",
+            "title": "Typography Scale Dynamics",
+            "time": "18 mins",
+            "description": "Understand typography scale and how size and weight create hierarchy in interfaces.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "2.3",
+            "title": "Contrast & Balance",
+            "time": "15 mins",
+            "description": "Learn how contrast and balance can improve clarity and visual structure.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "2.4",
+            "title": "Visual Weight & Spacing",
+            "time": "20 mins",
+            "description": "Understand visual weight and spacing to create balanced and readable layouts.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          }
+        ],
+
+        "quiz": {
+          "title": "Module 2 Assessment Quiz",
+          "questions": 10
+        }
+      },
+
+      {
+        "id": 3,
+        "title": "Module 3: Grid Alignments",
+        "totalLessons": 3,
+
+        "lessons": [
+          {
+            "id": "3.1",
+            "title": "Grid Fundamentals",
+            "time": "14 mins",
+            "description": "Learn the fundamental concepts of grids and how they organize interface elements.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "3.2",
+            "title": "Alignment Systems",
+            "time": "16 mins",
+            "description": "Understand alignment systems and how they help maintain consistency across layouts.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "3.3",
+            "title": "Advanced Grid Usage",
+            "time": "19 mins",
+            "description": "Learn advanced ways to use grids for structured and consistent interface layouts.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          }
+        ]
+      },
+
+      {
+        "id": 4,
+        "title": "Module 4: Responsive Formats",
+        "totalLessons": 3,
+
+        "lessons": [
+          {
+            "id": "4.1",
+            "title": "Responsive Design Basics",
+            "time": "13 mins",
+            "description": "Learn the basic concepts of responsive design and adapting layouts to different screens.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "4.2",
+            "title": "Mobile Layout Formats",
+            "time": "17 mins",
+            "description": "Understand mobile layout formats and how content can be arranged for smaller screens.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          },
+          {
+            "id": "4.3",
+            "title": "Responsive Components",
+            "time": "20 mins",
+            "description": "Learn how responsive components adapt their layout and structure across screen sizes.",
+            "videoUrl": "https://thsolutions.in/Fitness.mp4"
+          }
+        ]
+      }
+    ]
+  },
+
+  "page9": {
+    "title": "Module Locked",
+    "message": "You need to complete Module 2 first to access this content. Complete the remaining lessons to proceed.",
+    "moduleProgressTitle": "Module 2 Progress",
+    "moduleProgress": "5 / 8 Completed",
+    "moduleProgressValue": 0.625,
+    "buttonText": "Go to Module 2",
+    "dismissText": "Dismiss"
+  },
+
+  "page10": {
+    "title": "Quiz",
+    "quizTitle": "UI/UX Basics",
+    "nextButton": "Next Question",
+
+    "questions": [
+      {
+        "question": "What does UI stand for in design?",
+        "options": [
+          "User Integration",
+          "User Interface",
+          "Universal Interchange",
+          "User Interaction"
+        ],
+        "correctAnswer": 1
+      },
+      {
+        "question": "Which visual principle controls element hierarchy?",
+        "options": [
+          "Contrast & Scale",
+          "Color Pureness",
+          "Code Complexity",
+          "Data Compression"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What does UX stand for in design?",
+        "options": [
+          "User Experience",
+          "User Extension",
+          "Universal Experience",
+          "User Example"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "Which principle helps make important elements stand out?",
+        "options": [
+          "Contrast",
+          "Compression",
+          "Duplication",
+          "Cropping"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What is the main purpose of typography in UI design?",
+        "options": [
+          "To improve readability and hierarchy",
+          "To increase file size",
+          "To hide content",
+          "To remove spacing"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "Which design element refers to the empty space around content?",
+        "options": [
+          "Negative Space",
+          "Border",
+          "Gradient",
+          "Shadow"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What does a consistent grid help designers achieve?",
+        "options": [
+          "Better alignment and structure",
+          "Random positioning",
+          "Larger file sizes",
+          "More animations"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "Which principle is used to create visual importance between elements?",
+        "options": [
+          "Visual Hierarchy",
+          "Data Storage",
+          "File Compression",
+          "Code Reuse"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What is responsive design mainly used for?",
+        "options": [
+          "Adapting layouts to different screen sizes",
+          "Adding more database tables",
+          "Increasing image file size",
+          "Removing navigation"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "Which combination can improve visual hierarchy?",
+        "options": [
+          "Size, weight and contrast",
+          "Random colors only",
+          "Unnecessary spacing",
+          "Identical sizes everywhere"
+        ],
+        "correctAnswer": 0
+      }
+    ]
+  },
+
+  "page11": {
+    "title": "Quiz",
+    "attemptsText": "You have 2 attempts remaining",
+    "secondaryBtnText": "Review Answers",
+    "tertiaryBtnText": "Back to Module",
+
+    "fail": {
+      "heading": "Quiz Not Passed",
+      "subheading": "You did not meet the minimum criteria",
+      "primaryBtnText": "Retake Quiz"
+    },
+
+    "pass": {
+      "heading": "Quiz Passed!",
+      "subheading": "Congratulations, you have passed the quiz",
+      "primaryBtnText": "Next Module"
+    }
+  },
+
+  "page12": {
+    "title": "Quiz",
+    "warningText": "Locked Exam Mode — Do not switch apps",
+    "proctorText": "PROCTOR ACTIVE",
+    "timerText": "45:00",
+    "footerWarningText": "Leaving this screen immediately forfeits your attempt.",
+    "submitBtnText": "Submit Exam",
+
+    "questions": [
+      {
+        "question": "When creating structural layouts, what is the primary purpose of introducing consistent column grid lanes?",
+        "options": [
+          "To ensure absolute alignment on varied screens",
+          "To limit creative artistic assets",
+          "To optimize asset compressions",
+          "To avoid responsive layout formats"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "Which visual principle helps establish direct hierarchy in mobile interfaces?",
+        "options": [
+          "Typography Scale & Weight",
+          "Random Background Gradients",
+          "Excessive Padding Styles",
+          "Unbounded Container Heights"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What is the primary role of white space (negative space) in design?",
+        "options": [
+          "To waste screen real estate",
+          "To improve readability and element grouping",
+          "To slow down page loading",
+          "To hide background colors"
+        ],
+        "correctAnswer": 1
+      }
+    ]
+  }
+}
