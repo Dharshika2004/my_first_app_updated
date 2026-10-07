@@ -1,0 +1,17 @@
+{
+  "successTitle": "Congratulations!",
+  "successMessage": "You have successfully passed the final exam.",
+  "certificateLabel": "OFFICIAL CERTIFICATE",
+  "courseTitle": "Advanced UX/UI Design Masterclass",
+  "recipientLabel": "Recipient:",
+  "recipient": "Jane Doe",
+  "issuedLabel": "Issued on:",
+  "issuedDate": "Oct 24, 2026",
+  "certificateIdLabel": "ID:",
+  "certificateId": "CERT-8894-902",
+  "authorizedSeal": "Authorized Seal",
+  "downloadButton": "Download Certificate (PDF)",
+  "shareButton": "Share Certificate",
+  "secureQrTitle": "Secure QR Verification",
+  "secureQrMessage": "Employers can scan the QR code to verify this credential's authenticity instantly."
+}

@@ -1,0 +1,141 @@
+{
+  "all": {
+    "title": "All Courses",
+    "subtitle": "Explore all fitness courses",
+    "courses": [
+      {
+        "title": "Strength & Conditioning",
+        "category": "Fitness",
+        "lessons": "9 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": "strength_conditioning"
+      },
+      {
+        "title": "Personal Trainer Course",
+        "category": "Fitness",
+        "lessons": "12 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": "personal_trainer"
+      },
+      {
+        "title": "Master Nutritionist",
+        "category": "Nutrition",
+        "lessons": "12 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": "master_nutritionist"
+      },
+      {
+        "title": "Young Nutritionist",
+        "category": "Nutrition",
+        "lessons": "12 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": "young_nutritionist"
+      }
+    ]
+  },
+
+  "fitness": {
+    "title": "Fitness Courses",
+    "subtitle": "Build strength, fitness and performance",
+    "courses": [
+      {
+        "title": "Strength & Conditioning",
+        "category": "Fitness",
+        "lessons": "9 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": "strength_conditioning"
+      },
+      {
+        "title": "Personal Trainer Course",
+        "category": "Fitness",
+        "lessons": "12 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": "personal_trainer"
+      },
+      {
+        "title": "Sports Fitness Training",
+        "category": "Fitness",
+        "lessons": "10 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": ""
+      }
+    ]
+  },
+
+  "nutrition": {
+    "title": "Nutrition Courses",
+    "subtitle": "Learn nutrition for a healthier lifestyle",
+    "courses": [
+      {
+        "title": "Master Nutritionist",
+        "category": "Nutrition",
+        "lessons": "12 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": "master_nutritionist"
+      },
+      {
+        "title": "Young Nutritionist",
+        "category": "Nutrition",
+        "lessons": "12 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": "young_nutritionist"
+      },
+      {
+        "title": "Sports Nutrition",
+        "category": "Nutrition",
+        "lessons": "10 Lessons",
+        "duration": "6 Months",
+        "price": "5,999",
+        "courseId": ""
+      }
+    ]
+  },
+
+  "skill": {
+    "title": "Fitness Skills",
+    "subtitle": "Improve your practical fitness skills",
+    "courses": [
+      {
+        "title": "Workout Skills",
+        "category": "Fitness Skills",
+        "lessons": "8 Lessons",
+        "duration": "3 Months",
+        "price": "3,999",
+        "courseId": ""
+      },
+      {
+        "title": "Exercise Techniques",
+        "category": "Fitness Skills",
+        "lessons": "10 Lessons",
+        "duration": "3 Months",
+        "price": "3,999",
+        "courseId": ""
+      },
+      {
+        "title": "Mobility & Flexibility",
+        "category": "Fitness Skills",
+        "lessons": "8 Lessons",
+        "duration": "3 Months",
+        "price": "3,999",
+        "courseId": ""
+      },
+      {
+        "title": "Fitness Coaching Skills",
+        "category": "Fitness Skills",
+        "lessons": "12 Lessons",
+        "duration": "4 Months",
+        "price": "4,999",
+        "courseId": ""
+      }
+    ]
+  }
+}

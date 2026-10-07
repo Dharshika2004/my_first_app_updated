@@ -1,0 +1,17 @@
+{
+  "title": "Verify Certificate",
+  "qrInstruction": "Align QR code within frame",
+  "manualVerificationTitle": "OR VERIFY MANUALLY",
+  "certificateNumber": "CERT-5421-908",
+  "verifyButton": "Verify",
+  "verificationResultsTitle": "VERIFICATION RESULTS",
+  "result": {
+    "status": "Valid Certificate",
+    "recipientLabel": "Recipient:",
+    "recipient": "Guru Siddharth",
+    "courseLabel": "Course:",
+    "course": "React Native Development",
+    "issuedBy": "Lumen Academy",
+    "verifiedDate": "Verified Oct 2026"
+  }
+}

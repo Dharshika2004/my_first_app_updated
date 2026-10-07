@@ -1,0 +1,275 @@
+{
+  "courses": {
+    "strength_training": {
+      "title": "Strength Training Course",
+      "description": "Learn strength training techniques, workout planning and practical exercises.",
+      "students": "1,250 Students",
+      "videoUrl": "https://thsolutions.in/Fitness.mp4",
+      "pricing": {
+        "currentPrice": "₹5,999",
+        "oldPrice": "₹8,999"
+      },
+      "buttons": {
+        "buyNow": "Buy Now",
+        "addToCart": "Add to Cart"
+      },
+      "tabs": [
+        "Overview",
+        "Curriculum",
+        "Reviews"
+      ],
+      "courseIncludes": [
+        "Video lessons",
+        "Practical exercises",
+        "Course completion certificate",
+        "Lifetime access"
+      ],
+      "whatYouLearn": [
+        "Understand strength training fundamentals",
+        "Learn proper exercise techniques",
+        "Create effective workout plans",
+        "Improve strength and conditioning",
+        "Apply advanced training methods"
+      ],
+      "aboutCourse": "This course provides practical knowledge of strength training, exercise techniques and workout planning.",
+      "curriculum": [
+        {
+          "title": "Introduction to Strength Training",
+          "duration": "20 min"
+        },
+        {
+          "title": "Warm Up and Mobility",
+          "duration": "25 min"
+        },
+        {
+          "title": "Strength Exercises",
+          "duration": "40 min"
+        },
+        {
+          "title": "Workout Planning",
+          "duration": "35 min"
+        },
+        {
+          "title": "Advanced Strength Training",
+          "duration": "45 min"
+        }
+      ],
+      "reviews": [
+        {
+          "name": "Arun",
+          "rating": 5,
+          "comment": "Very useful strength training course with practical lessons."
+        },
+        {
+          "name": "Karthik",
+          "rating": 4,
+          "comment": "The exercises and explanations are easy to follow."
+        }
+      ]
+    },
+
+    "master_nutritionist": {
+      "title": "Master Nutritionist",
+      "description": "Learn nutrition fundamentals, meal planning and professional nutrition practices.",
+      "students": "980 Students",
+      "videoUrl": "https://thsolutions.in/Fitness.mp4",
+      "pricing": {
+        "currentPrice": "₹5,999",
+        "oldPrice": "₹8,999"
+      },
+      "buttons": {
+        "buyNow": "Buy Now",
+        "addToCart": "Add to Cart"
+      },
+      "tabs": [
+        "Overview",
+        "Curriculum",
+        "Reviews"
+      ],
+      "courseIncludes": [
+        "Video lessons",
+        "Nutrition resources",
+        "Course completion certificate",
+        "Lifetime access"
+      ],
+      "whatYouLearn": [
+        "Understand human nutrition",
+        "Learn nutrition assessment",
+        "Create healthy meal plans",
+        "Understand nutrients and their functions",
+        "Develop professional nutrition skills"
+      ],
+      "aboutCourse": "This course teaches the fundamentals of nutrition, meal planning and professional nutrition practice.",
+      "curriculum": [
+        {
+          "title": "Introduction to Nutrition",
+          "duration": "25 min"
+        },
+        {
+          "title": "Human Nutrition Basics",
+          "duration": "35 min"
+        },
+        {
+          "title": "Meal Planning",
+          "duration": "40 min"
+        },
+        {
+          "title": "Nutrition Assessment",
+          "duration": "45 min"
+        },
+        {
+          "title": "Professional Nutrition Practice",
+          "duration": "50 min"
+        }
+      ],
+      "reviews": [
+        {
+          "name": "Meena",
+          "rating": 5,
+          "comment": "Excellent course for understanding nutrition and meal planning."
+        },
+        {
+          "name": "Rahul",
+          "rating": 5,
+          "comment": "The nutrition concepts are explained very clearly."
+        }
+      ]
+    },
+
+    "young_nutritionist": {
+      "title": "Young Nutritionist",
+      "description": "Learn healthy eating, food nutrients and practical nutrition concepts.",
+      "students": "750 Students",
+      "videoUrl": "https://thsolutions.in/Fitness.mp4",
+      "pricing": {
+        "currentPrice": "₹4,999",
+        "oldPrice": "₹7,999"
+      },
+      "buttons": {
+        "buyNow": "Buy Now",
+        "addToCart": "Add to Cart"
+      },
+      "tabs": [
+        "Overview",
+        "Curriculum",
+        "Reviews"
+      ],
+      "courseIncludes": [
+        "Video lessons",
+        "Nutrition activities",
+        "Course completion certificate",
+        "Lifetime access"
+      ],
+      "whatYouLearn": [
+        "Understand healthy eating",
+        "Learn about food and nutrients",
+        "Create healthy meal plans",
+        "Understand basic nutrition",
+        "Apply nutrition concepts in daily life"
+      ],
+      "aboutCourse": "This course introduces young learners to healthy eating, nutrients and practical nutrition concepts.",
+      "curriculum": [
+        {
+          "title": "Basics of Healthy Eating",
+          "duration": "20 min"
+        },
+        {
+          "title": "Food and Nutrients",
+          "duration": "30 min"
+        },
+        {
+          "title": "Healthy Meal Planning",
+          "duration": "35 min"
+        },
+        {
+          "title": "Nutrition for Young People",
+          "duration": "40 min"
+        },
+        {
+          "title": "Practical Nutrition Activities",
+          "duration": "30 min"
+        }
+      ],
+      "reviews": [
+        {
+          "name": "Anitha",
+          "rating": 5,
+          "comment": "Simple and interesting course with useful nutrition lessons."
+        },
+        {
+          "name": "Vijay",
+          "rating": 4,
+          "comment": "Good course for learning the basics of nutrition."
+        }
+      ]
+    },
+
+    "professional_skill_development": {
+      "title": "Professional Skill Development",
+      "description": "Develop essential professional skills, communication abilities and workplace confidence.",
+      "students": "620 Students",
+      "videoUrl": "https://thsolutions.in/Fitness.mp4",
+      "pricing": {
+        "currentPrice": "₹4,999",
+        "oldPrice": "₹7,999"
+      },
+      "buttons": {
+        "buyNow": "Buy Now",
+        "addToCart": "Add to Cart"
+      },
+      "tabs": [
+        "Overview",
+        "Curriculum",
+        "Reviews"
+      ],
+      "courseIncludes": [
+        "Video lessons",
+        "Practical activities",
+        "Course completion certificate",
+        "Lifetime access"
+      ],
+      "whatYouLearn": [
+        "Improve communication skills",
+        "Develop professional confidence",
+        "Learn effective teamwork",
+        "Improve time management",
+        "Develop workplace skills"
+      ],
+      "aboutCourse": "This course helps learners develop essential professional skills, communication abilities and confidence for the workplace.",
+      "curriculum": [
+        {
+          "title": "Introduction to Professional Skills",
+          "duration": "20 min"
+        },
+        {
+          "title": "Communication Skills",
+          "duration": "30 min"
+        },
+        {
+          "title": "Teamwork and Collaboration",
+          "duration": "35 min"
+        },
+        {
+          "title": "Time Management",
+          "duration": "30 min"
+        },
+        {
+          "title": "Building Professional Confidence",
+          "duration": "40 min"
+        }
+      ],
+      "reviews": [
+        {
+          "name": "Priya",
+          "rating": 5,
+          "comment": "Very useful course for improving communication and professional skills."
+        },
+        {
+          "name": "Suresh",
+          "rating": 4,
+          "comment": "The lessons are simple and easy to understand."
+        }
+      ]
+    }
+  }
+}

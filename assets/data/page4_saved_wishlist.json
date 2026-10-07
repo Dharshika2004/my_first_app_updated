@@ -1,0 +1,26 @@
+{
+  "title": "My Wishlist",
+  "savedCount": 2,
+
+  "courses": [
+    {
+      "title": "Strength & Conditioning",
+      "cost": "5,999",
+      "action": "Know More",
+      "duration": "6 Months",
+      "image": "assets/images/strength_conditioning.png"
+    },
+    {
+      "title": "Personal Trainer Course",
+      "cost": "5,999",
+      "action": "Know More",
+      "duration": "6 Months",
+      "image": "assets/images/personal_trainer.png"
+    }
+  ],
+
+  "cart": {
+    "buttonText": "Add All to Cart",
+    "total": "11,998"
+  }
+}

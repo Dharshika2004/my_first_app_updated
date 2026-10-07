@@ -1,0 +1,47 @@
+{
+  "title": "Notifications",
+  "unreadCount": 3,
+  "tabs": [
+    "All",
+    "Courses",
+    "Wallet",
+    "System"
+  ],
+  "notifications": [
+    {
+      "type": "course",
+      "title": "New Lesson Unlocked 📚",
+      "message": "Chapter 4: Advanced Loops is now unlocked for you. Start learning now!",
+      "time": "2 mins ago",
+      "read": false
+    },
+    {
+      "type": "wallet",
+      "title": "Cashback Credited 💰",
+      "message": "Your cashback from the React Native Course has been added to your wallet.",
+      "time": "1 hour ago",
+      "read": false
+    },
+    {
+      "type": "certificate",
+      "title": "Certificate Ready! 🎓",
+      "message": "Download your official course completion certificate for UI Design Principles.",
+      "time": "Yesterday",
+      "read": false
+    },
+    {
+      "type": "kyc",
+      "title": "KYC Reminder ⚠️",
+      "message": "Please submit your documents to unlock higher wallet transaction limits.",
+      "time": "2 days ago",
+      "read": true
+    },
+    {
+      "type": "sale",
+      "title": "Flash Sale Alert ⚡",
+      "message": "Limited time offer. Grab any development or design course at half price.",
+      "time": "3 days ago",
+      "read": true
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "greeting": "Guru Siddharth",
+  "role": "Student",
+
+  "search": {
+    "hint": "Search for courses, skills..."
+  },
+
+  "recentCategories": [
+    "All",
+    "Fitness",
+    "Nutrition",
+    "Skill"
+  ],
+
+  "featuredCourses": [
+    {
+      "title": "Fitness",
+      "courseCount": "5 Courses",
+      "image": "assets/images/fitness.png"
+    },
+    {
+      "title": "Nutrition",
+      "courseCount": "12 Courses",
+      "image": "assets/images/nutrition.png"
+    },
+    {
+      "title": "Sports",
+      "courseCount": "12 Courses",
+      "image": "assets/images/sports.png"
+    }
+  ],
+
+  "ongoingCourses": [
+    {
+      "title": "Strength Training Course",
+      "category": "Fitness",
+      "lessons": "9 Lessons",
+      "progress": 38,
+      "image": "assets/images/strength_training.png"
+    },
+    {
+      "title": "Master Nutritionist",
+      "category": "Nutrition",
+      "lessons": "12 Lessons",
+      "progress": 75,
+      "image": "assets/images/master_nutritionist.png"
+    },
+    {
+      "title": "Young Nutritionist",
+      "category": "Nutrition",
+      "lessons": "12 Lessons",
+      "progress": 75,
+      "image": "assets/images/young_nutritionist.png"
+    },
+    {
+      "title": "Professional Skill Development",
+      "category": "Skill",
+      "lessons": "10 Lessons",
+      "progress": 45,
+      "image": "assets/images/fitness.png"
+    }
+  ],
+
+  "certifiedBy": [
+    {
+      "name": "NSDC",
+      "image": "assets/images/nsdc.png"
+    },
+    {
+      "name": "Skill India",
+      "image": "assets/images/skill_india.png"
+    },
+    {
+      "name": "ISO",
+      "image": "assets/images/iso.png"
+    },
+    {
+      "name": "Certification",
+      "image": "assets/images/certification.png"
+    }
+  ]
+}

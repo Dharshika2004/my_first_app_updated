@@ -1,0 +1,9 @@
+{
+  "title": "My Wishlist",
+  "savedCount": 0,
+  "emptyState": {
+    "title": "Your wishlist is empty",
+    "description": "Browse our directory of industry-leading courses and save your favorites here.",
+    "buttonText": "Explore Courses"
+  }
+}
