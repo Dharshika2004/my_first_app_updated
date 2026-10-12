@@ -10,8 +10,8 @@ import 'app_header.dart';
 class Page10 extends StatefulWidget {
   final int moduleNumber;
 
-  // Attempt number is passed from Page11.
-  // First time = 1
+  // Attempt number:
+  // First attempt = 1
   // Retake = 2
   // Retake again = 3
   final int attemptNumber;
@@ -37,9 +37,14 @@ class _Page10State extends State<Page10> {
 
   int currentQuestion = 0;
   int? selectedAnswer;
-  int correctAnswersCount = 0;
 
   late int attemptsUsed;
+
+  // ============================================================
+  // ALL USER ANSWERS
+  // ============================================================
+
+  List<int?> userAnswers = [];
 
   int remainingSeconds = 180;
   Timer? timer;
@@ -53,10 +58,17 @@ class _Page10State extends State<Page10> {
 
     attemptsUsed = widget.attemptNumber;
 
-    // Always start a new attempt from Question 1.
+    if (attemptsUsed < 1) {
+      attemptsUsed = 1;
+    }
+
+    if (attemptsUsed > 3) {
+      attemptsUsed = 3;
+    }
+
+    // Always start from Question 1
     currentQuestion = 0;
     selectedAnswer = null;
-    correctAnswersCount = 0;
 
     _loadQuizData();
     _startTimer();
@@ -97,12 +109,23 @@ class _Page10State extends State<Page10> {
 
       if (!mounted) return;
 
-      setState(() {
-        pageData = Map<String, dynamic>.from(
-          data['page10'] ?? {},
-        );
+      final Map<String, dynamic> loadedPageData =
+      Map<String, dynamic>.from(
+        data['page10'] ?? {},
+      );
 
-        questions = pageData?['questions'] ?? [];
+      final List<dynamic> loadedQuestions =
+          loadedPageData['questions'] ?? [];
+
+      setState(() {
+        pageData = loadedPageData;
+        questions = loadedQuestions;
+
+        // One answer slot for every question
+        userAnswers = List<int?>.filled(
+          loadedQuestions.length,
+          null,
+        );
 
         isLoading = false;
       });
@@ -218,6 +241,12 @@ class _Page10State extends State<Page10> {
 
     setState(() {
       selectedAnswer = index;
+
+      // IMPORTANT:
+      // Save answer permanently for this question.
+      if (currentQuestion < userAnswers.length) {
+        userAnswers[currentQuestion] = index;
+      }
     });
   }
 
@@ -230,11 +259,9 @@ class _Page10State extends State<Page10> {
 
     if (questions.isEmpty) return;
 
-    final currentQ = questions[currentQuestion];
-
-    if (selectedAnswer != null &&
-        selectedAnswer == currentQ['correctAnswer']) {
-      correctAnswersCount++;
+    // Save current answer before moving
+    if (currentQuestion < userAnswers.length) {
+      userAnswers[currentQuestion] = selectedAnswer;
     }
 
     // ==========================================================
@@ -244,7 +271,9 @@ class _Page10State extends State<Page10> {
     if (currentQuestion < questions.length - 1) {
       setState(() {
         currentQuestion++;
-        selectedAnswer = null;
+
+        // Restore answer if this question was already answered.
+        selectedAnswer = userAnswers[currentQuestion];
       });
 
       return;
@@ -258,14 +287,47 @@ class _Page10State extends State<Page10> {
 
     final int totalQuestions = questions.length;
 
+    int correctCount = 0;
+    int answeredCount = 0;
+
+    for (int i = 0; i < totalQuestions; i++) {
+      final int? answer = userAnswers[i];
+
+      if (answer != null) {
+        answeredCount++;
+
+        final Map<String, dynamic> question =
+        Map<String, dynamic>.from(
+          questions[i],
+        );
+
+        final int correctAnswer =
+            int.tryParse(
+              question['correctAnswer']?.toString() ?? '',
+            ) ??
+                -1;
+
+        if (answer == correctAnswer) {
+          correctCount++;
+        }
+      }
+    }
+
     final int incorrectCount =
-        totalQuestions - correctAnswersCount;
+        answeredCount - correctCount;
+
+    final int skippedCount =
+        totalQuestions - answeredCount;
 
     final int percentage = totalQuestions == 0
         ? 0
-        : ((correctAnswersCount / totalQuestions) * 100).round();
+        : ((correctCount / totalQuestions) * 100).round();
 
-    final bool isPassed = percentage >= 60;
+    // ==========================================================
+    // PASS = 5 / 10
+    // ==========================================================
+
+    final bool isPassed = correctCount >= 5;
 
     // ==========================================================
     // OPEN PAGE 11
@@ -277,15 +339,18 @@ class _Page10State extends State<Page10> {
         builder: (context) => Page11(
           moduleNumber: widget.moduleNumber,
           scorePercentage: percentage,
-          correctAnswers: correctAnswersCount,
+          correctAnswers: correctCount,
           totalQuestions: totalQuestions,
           incorrectAnswers: incorrectCount,
-          skippedQuestions: 0,
+          skippedQuestions: skippedCount,
           isPassed: isPassed,
 
-          // IMPORTANT:
-          // Current attempt is passed to Page11.
+          // Current attempt
           attemptNumber: attemptsUsed,
+
+          // IMPORTANT:
+          // Send all answers to Page11.
+          userAnswers: List<int?>.from(userAnswers),
         ),
       ),
     );
@@ -305,9 +370,6 @@ class _Page10State extends State<Page10> {
           builder: (context) => Page10(
             key: UniqueKey(),
             moduleNumber: widget.moduleNumber,
-
-            // Attempt 1 -> 2
-            // Attempt 2 -> 3
             attemptNumber: nextAttempt,
           ),
         ),
@@ -321,10 +383,7 @@ class _Page10State extends State<Page10> {
     // ==========================================================
 
     if (result == 'module') {
-      // TRUE only when quiz is passed.
-      // FALSE when quiz is failed.
       Navigator.pop(context, isPassed);
-
       return;
     }
   }
@@ -745,9 +804,7 @@ class _Page10State extends State<Page10> {
                 )
                     : null,
               ),
-
               const SizedBox(width: 10),
-
               Expanded(
                 child: Text(
                   text,
@@ -818,9 +875,7 @@ class _Page10State extends State<Page10> {
               color: Color(0xFF777A80),
             ),
           ),
-
           const SizedBox(width: 10),
-
           Expanded(
             child: SizedBox(
               height: 48,

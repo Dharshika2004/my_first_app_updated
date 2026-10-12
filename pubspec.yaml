@@ -29,6 +29,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/videos/
+    - lib/data/ui_data.json
 
   fonts:
     - family: Poppins

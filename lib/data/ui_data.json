@@ -469,39 +469,6 @@
     "proctorText": "PROCTOR ACTIVE",
     "timerText": "45:00",
     "footerWarningText": "Leaving this screen immediately forfeits your attempt.",
-    "submitBtnText": "Submit Exam",
-
-    "questions": [
-      {
-        "question": "When creating structural layouts, what is the primary purpose of introducing consistent column grid lanes?",
-        "options": [
-          "To ensure absolute alignment on varied screens",
-          "To limit creative artistic assets",
-          "To optimize asset compressions",
-          "To avoid responsive layout formats"
-        ],
-        "correctAnswer": 0
-      },
-      {
-        "question": "Which visual principle helps establish direct hierarchy in mobile interfaces?",
-        "options": [
-          "Typography Scale & Weight",
-          "Random Background Gradients",
-          "Excessive Padding Styles",
-          "Unbounded Container Heights"
-        ],
-        "correctAnswer": 0
-      },
-      {
-        "question": "What is the primary role of white space (negative space) in design?",
-        "options": [
-          "To waste screen real estate",
-          "To improve readability and element grouping",
-          "To slow down page loading",
-          "To hide background colors"
-        ],
-        "correctAnswer": 1
-      }
-    ]
+    "submitBtnText": "Submit Exam"
   }
 }
