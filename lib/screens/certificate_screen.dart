@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/json_service.dart';
@@ -21,9 +22,7 @@ class CertificateScreen extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
               backgroundColor: Colors.black,
-              body: Center(
-                child: CircularProgressIndicator(),
-              ),
+              body: Center(child: CircularProgressIndicator()),
             );
           }
 
@@ -53,46 +52,59 @@ class CertificateScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 119,
                     color: Colors.black,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: 21,
-                        top: 51,
-                      ),
-                      child: SizedBox(
-                        width: 350,
-                        height: 40,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: IconButton(
-                                padding: EdgeInsets.zero,
-                                onPressed: () => Navigator.pop(context),
-                                icon: const Icon(
-                                  Icons.arrow_back,
-                                  color: Colors.white,
-                                  size: 24,
-                                ),
-                              ),
+                    padding: const EdgeInsets.only(
+                      left: 21,
+                      right: 21,
+                      top: 51,
+                    ),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () => Navigator.pop(context),
+                            icon: const Icon(
+                              Icons.arrow_back,
+                              color: Colors.white,
+                              size: 24,
                             ),
-                            const SizedBox(width: 10),
-                            const Text(
-                              'Course Complete',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                height: 24 / 18,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+
+                        const SizedBox(width: 10),
+
+                        const Expanded(
+                          child: Text(
+                            'Course Complete',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              height: 24 / 18,
+                              letterSpacing: 0,
+                            ),
+                          ),
+                        ),
+
+                        // NOTIFICATION BELL - RIGHT CORNER
+                        SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () {},
+                            icon: const Icon(
+                              Icons.notifications_none,
+                              color: Colors.white,
+                              size: 24,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
@@ -108,12 +120,7 @@ class CertificateScreen extends StatelessWidget {
                         ),
                       ),
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(
-                          16,
-                          19,
-                          16,
-                          28,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 19, 16, 28),
                         child: Column(
                           children: [
                             // CONGRATULATIONS CARD
@@ -153,9 +160,7 @@ class CertificateScreen extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-
                                       const SizedBox(height: 10),
-
                                       SizedBox(
                                         width: 330,
                                         height: 46,
@@ -170,21 +175,17 @@ class CertificateScreen extends StatelessWidget {
                                                     '',
                                                 textAlign: TextAlign.center,
                                                 maxLines: 1,
-                                                overflow:
-                                                TextOverflow.ellipsis,
+                                                overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
                                                   color: Color(0xFF005E48),
                                                   fontSize: 18,
                                                   fontWeight: FontWeight.w800,
-                                                  fontStyle: FontStyle.normal,
                                                   height: 24 / 18,
                                                   letterSpacing: 0,
                                                 ),
                                               ),
                                             ),
-
                                             const SizedBox(height: 4),
-
                                             SizedBox(
                                               width: 330,
                                               height: 18,
@@ -194,14 +195,12 @@ class CertificateScreen extends StatelessWidget {
                                                     '',
                                                 textAlign: TextAlign.center,
                                                 maxLines: 1,
-                                                overflow:
-                                                TextOverflow.ellipsis,
+                                                overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
                                                   color: Color(0xFF00785B),
                                                   fontFamily: 'Inter',
                                                   fontSize: 13,
                                                   fontWeight: FontWeight.w400,
-                                                  fontStyle: FontStyle.normal,
                                                   height: 18 / 13,
                                                   letterSpacing: 0,
                                                 ),
@@ -255,18 +254,17 @@ class CertificateScreen extends StatelessWidget {
                                               left: 8,
                                             ),
                                             decoration: BoxDecoration(
-                                              color:
-                                              const Color(0xFF0754A8),
+                                              color: const Color(0xFF0754A8),
                                               borderRadius:
                                               BorderRadius.circular(4),
                                             ),
                                             child: Text(
-                                              data['certificateLabel']
+                                              (data['certificateLabel']
                                                   ?.toString() ??
-                                                  '',
+                                                  '')
+                                                  .toUpperCase(),
                                               maxLines: 1,
-                                              overflow:
-                                              TextOverflow.ellipsis,
+                                              overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
                                                 color: Colors.white,
                                                 fontSize: 10,
@@ -299,19 +297,15 @@ class CertificateScreen extends StatelessWidget {
                                                   overflow:
                                                   TextOverflow.ellipsis,
                                                   style: const TextStyle(
-                                                    color:
-                                                    Color(0xFF202124),
+                                                    color: Color(0xFF202124),
                                                     fontSize: 18,
-                                                    fontWeight:
-                                                    FontWeight.w800,
+                                                    fontWeight: FontWeight.w800,
                                                     height: 24 / 18,
                                                     letterSpacing: 0,
                                                   ),
                                                 ),
                                               ),
-
                                               const SizedBox(height: 8),
-
                                               SizedBox(
                                                 width: 318,
                                                 height: 18,
@@ -321,8 +315,7 @@ class CertificateScreen extends StatelessWidget {
                                                   TextOverflow.ellipsis,
                                                   text: TextSpan(
                                                     style: const TextStyle(
-                                                      color:
-                                                      Color(0xFF737580),
+                                                      color: Color(0xFF737580),
                                                       fontSize: 13,
                                                       fontWeight:
                                                       FontWeight.w400,
@@ -332,8 +325,7 @@ class CertificateScreen extends StatelessWidget {
                                                       TextSpan(
                                                         text:
                                                         '${data['recipientLabel'] ?? ''} ',
-                                                        style:
-                                                        const TextStyle(
+                                                        style: const TextStyle(
                                                           fontWeight:
                                                           FontWeight.w600,
                                                         ),
@@ -342,8 +334,7 @@ class CertificateScreen extends StatelessWidget {
                                                         text: data['recipient']
                                                             ?.toString() ??
                                                             '',
-                                                        style:
-                                                        const TextStyle(
+                                                        style: const TextStyle(
                                                           fontWeight:
                                                           FontWeight.w700,
                                                         ),
@@ -352,9 +343,7 @@ class CertificateScreen extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-
                                               const SizedBox(height: 8),
-
                                               SizedBox(
                                                 width: 318,
                                                 height: 18,
@@ -364,11 +353,9 @@ class CertificateScreen extends StatelessWidget {
                                                   overflow:
                                                   TextOverflow.ellipsis,
                                                   style: const TextStyle(
-                                                    color:
-                                                    Color(0xFF9A9CA8),
+                                                    color: Color(0xFF9A9CA8),
                                                     fontSize: 11,
-                                                    fontWeight:
-                                                    FontWeight.w400,
+                                                    fontWeight: FontWeight.w400,
                                                     height: 18 / 11,
                                                     letterSpacing: 0,
                                                   ),
@@ -386,62 +373,47 @@ class CertificateScreen extends StatelessWidget {
                                           height: 56,
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment
-                                                .spaceBetween,
+                                            MainAxisAlignment.spaceBetween,
                                             crossAxisAlignment:
                                             CrossAxisAlignment.end,
                                             children: [
                                               // AUTHORIZED SEAL
                                               SizedBox(
-                                                width: 100,
-                                                height: 17,
+                                                width: 180,
+                                                height: 30,
                                                 child: Column(
                                                   crossAxisAlignment:
-                                                  CrossAxisAlignment
-                                                      .start,
+                                                  CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.end,
                                                   children: [
                                                     Container(
-                                                      width: 100,
+                                                      width: 180,
                                                       height: 1,
                                                       color: const Color(
                                                         0xFFD0D0D0,
                                                       ),
                                                     ),
-
-                                                    const SizedBox(height: 4),
-
-                                                    // 100 x 12 TEXT AREA
+                                                    const SizedBox(height: 5),
                                                     SizedBox(
-                                                      width: 100,
-                                                      height: 12,
-                                                      child: Align(
-                                                        alignment:
-                                                        Alignment.topLeft,
-                                                        child: Text(
-                                                          data[
-                                                          'authorizedSeal']
-                                                              ?.toString() ??
-                                                              '',
-                                                          maxLines: 1,
-                                                          softWrap: false,
-                                                          overflow:
-                                                          TextOverflow
-                                                              .visible,
-                                                          style:
-                                                          const TextStyle(
-                                                            color: Color(
-                                                              0xFF656872,
-                                                            ),
-                                                            fontSize: 10,
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .w400,
-                                                            fontStyle:
-                                                            FontStyle
-                                                                .normal,
-                                                            height: 1.2,
-                                                            letterSpacing: 0,
-                                                          ),
+                                                      width: 180,
+                                                      height: 16,
+                                                      child: Text(
+                                                        data['authorizedSeal']
+                                                            ?.toString() ??
+                                                            '',
+                                                        maxLines: 1,
+                                                        softWrap: false,
+                                                        overflow:
+                                                        TextOverflow.visible,
+                                                        style: const TextStyle(
+                                                          color:
+                                                          Color(0xFF656872),
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                          FontWeight.w400,
+                                                          height: 1.2,
+                                                          letterSpacing: 0,
                                                         ),
                                                       ),
                                                     ),
@@ -455,17 +427,13 @@ class CertificateScreen extends StatelessWidget {
                                                 height: 56,
                                                 child: Container(
                                                   decoration: BoxDecoration(
-                                                    color: const Color(
-                                                      0xFFF5F5F7,
-                                                    ),
+                                                    color:
+                                                    const Color(0xFFF5F5F7),
                                                     borderRadius:
-                                                    BorderRadius.circular(
-                                                      4,
-                                                    ),
+                                                    BorderRadius.circular(4),
                                                     border: Border.all(
-                                                      color: const Color(
-                                                        0xFFD3D3D8,
-                                                      ),
+                                                      color:
+                                                      const Color(0xFFD3D3D8),
                                                       width: 1,
                                                     ),
                                                   ),
@@ -473,9 +441,8 @@ class CertificateScreen extends StatelessWidget {
                                                     child: Icon(
                                                       Icons.qr_code_2,
                                                       size: 29,
-                                                      color: Color(
-                                                        0xFF70727A,
-                                                      ),
+                                                      color:
+                                                      Color(0xFF70727A),
                                                     ),
                                                   ),
                                                 ),
@@ -508,12 +475,10 @@ class CertificateScreen extends StatelessWidget {
                                         size: 18,
                                       ),
                                       label: Text(
-                                        data['downloadButton']
-                                            ?.toString() ??
+                                        data['downloadButton']?.toString() ??
                                             '',
                                         maxLines: 1,
-                                        overflow:
-                                        TextOverflow.ellipsis,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
@@ -526,19 +491,15 @@ class CertificateScreen extends StatelessWidget {
                                         const Color(0xFF0754A8),
                                         foregroundColor: Colors.white,
                                         elevation: 0,
-                                        padding:
-                                        const EdgeInsets.all(12),
-                                        shape:
-                                        RoundedRectangleBorder(
+                                        padding: const EdgeInsets.all(12),
+                                        shape: RoundedRectangleBorder(
                                           borderRadius:
                                           BorderRadius.circular(58),
                                         ),
                                       ),
                                     ),
                                   ),
-
                                   const SizedBox(height: 10),
-
                                   SizedBox(
                                     width: 358,
                                     height: 44,
@@ -549,12 +510,9 @@ class CertificateScreen extends StatelessWidget {
                                         size: 18,
                                       ),
                                       label: Text(
-                                        data['shareButton']
-                                            ?.toString() ??
-                                            '',
+                                        data['shareButton']?.toString() ?? '',
                                         maxLines: 1,
-                                        overflow:
-                                        TextOverflow.ellipsis,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
@@ -565,14 +523,12 @@ class CertificateScreen extends StatelessWidget {
                                       style: OutlinedButton.styleFrom(
                                         foregroundColor:
                                         const Color(0xFF0754A8),
-                                        padding:
-                                        const EdgeInsets.all(12),
+                                        padding: const EdgeInsets.all(12),
                                         side: const BorderSide(
                                           color: Color(0xFF0754A8),
                                           width: 1,
                                         ),
-                                        shape:
-                                        RoundedRectangleBorder(
+                                        shape: RoundedRectangleBorder(
                                           borderRadius:
                                           BorderRadius.circular(58),
                                         ),
@@ -593,12 +549,10 @@ class CertificateScreen extends StatelessWidget {
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius:
-                                  BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(8),
                                   boxShadow: [
                                     BoxShadow(
-                                      color:
-                                      Colors.black.withOpacity(0.05),
+                                      color: Colors.black.withOpacity(0.05),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
                                     ),
@@ -610,7 +564,7 @@ class CertificateScreen extends StatelessWidget {
                                       width: 24,
                                       height: 24,
                                       child: Image.asset(
-                                        'assets/images/secure_qr_verification_logo.png',
+                                        'assets/images/shield-check.png',
                                         width: 24,
                                         height: 24,
                                         fit: BoxFit.contain,
@@ -621,16 +575,13 @@ class CertificateScreen extends StatelessWidget {
                                             ) {
                                           return const Icon(
                                             Icons.shield,
-                                            color:
-                                            Color(0xFF1769C2),
+                                            color: Color(0xFF1769C2),
                                             size: 24,
                                           );
                                         },
                                       ),
                                     ),
-
                                     const SizedBox(width: 12),
-
                                     SizedBox(
                                       width: 298,
                                       height: 46,
@@ -648,22 +599,17 @@ class CertificateScreen extends StatelessWidget {
                                                   ?.toString() ??
                                                   '',
                                               maxLines: 1,
-                                              overflow:
-                                              TextOverflow.ellipsis,
+                                              overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
-                                                color:
-                                                Color(0xFF0754A8),
+                                                color: Color(0xFF0754A8),
                                                 fontSize: 13,
-                                                fontWeight:
-                                                FontWeight.w700,
+                                                fontWeight: FontWeight.w700,
                                                 height: 1,
                                                 letterSpacing: 0,
                                               ),
                                             ),
                                           ),
-
                                           const SizedBox(height: 2),
-
                                           SizedBox(
                                             width: 298,
                                             height: 28,
@@ -672,14 +618,11 @@ class CertificateScreen extends StatelessWidget {
                                                   ?.toString() ??
                                                   '',
                                               maxLines: 2,
-                                              overflow:
-                                              TextOverflow.ellipsis,
+                                              overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
-                                                color:
-                                                Color(0xFF666872),
+                                                color: Color(0xFF666872),
                                                 fontSize: 11,
-                                                fontWeight:
-                                                FontWeight.w400,
+                                                fontWeight: FontWeight.w400,
                                                 height: 14 / 11,
                                                 letterSpacing: 0,
                                               ),

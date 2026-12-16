@@ -1,14 +1,61 @@
+
 import 'package:flutter/material.dart';
 import '../services/json_service.dart';
-import 'certificate_screen.dart';
 
-class VerifyCertificateScreen extends StatelessWidget {
+class VerifyCertificateScreen extends StatefulWidget {
   const VerifyCertificateScreen({super.key});
+
+  @override
+  State<VerifyCertificateScreen> createState() =>
+      _VerifyCertificateScreenState();
+}
+
+class _VerifyCertificateScreenState
+    extends State<VerifyCertificateScreen> {
+  late Future<Map<String, dynamic>> _verifyFuture;
+
+  final TextEditingController _certificateController =
+  TextEditingController();
+
+  bool _initialized = false;
+  bool _isValid = true;
+  bool _notificationOn = true;
+
+  static const String validCertificateId = 'CERT-8894-902';
+
+  @override
+  void initState() {
+    super.initState();
+    _verifyFuture = JsonService.loadVerifyCertificate();
+  }
+
+  @override
+  void dispose() {
+    _certificateController.dispose();
+    super.dispose();
+  }
+
+  void _verifyCertificate() {
+    final enteredId =
+    _certificateController.text.trim().toUpperCase();
+
+    setState(() {
+      _isValid = enteredId == validCertificateId;
+    });
+  }
+
+  void _openNotifications() {
+    setState(() {
+      _notificationOn = false;
+    });
+
+    Navigator.pushNamed(context, '/notifications');
+  }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Map<String, dynamic>>(
-      future: JsonService.loadVerifyCertificate(),
+      future: _verifyFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -27,10 +74,7 @@ class VerifyCertificateScreen extends StatelessWidget {
             body: Center(
               child: Text(
                 'Unable to load certificate verification',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                ),
+                style: TextStyle(color: Colors.white),
               ),
             ),
           );
@@ -38,198 +82,220 @@ class VerifyCertificateScreen extends StatelessWidget {
 
         final data = snapshot.data!;
 
-        final title = data['title'];
-        final qrInstruction = data['qrInstruction'];
-        final manualVerificationTitle =
-        data['manualVerificationTitle'];
-        final certificateNumber = data['certificateNumber'];
-        final verifyButton = data['verifyButton'];
-        final verificationResultsTitle =
-        data['verificationResultsTitle'];
+        final title = data['title']?.toString() ??
+            'Verify Certificate';
 
-        final result =
-        Map<String, dynamic>.from(data['result']);
+        final qrInstruction =
+            data['qrInstruction']?.toString() ??
+                'Align QR code within frame';
+
+        final manualTitle =
+            data['manualVerificationTitle']?.toString() ??
+                'Or verify manually';
+
+        final certificateNumber =
+            data['certificateNumber']?.toString() ??
+                validCertificateId;
+
+        final verifyButton =
+            data['verifyButton']?.toString() ?? 'Verify';
+
+        final resultsTitle =
+            data['verificationResultsTitle']?.toString() ??
+                'Verification Results';
+
+        final result = Map<String, dynamic>.from(
+          data['result'] ?? {},
+        );
+
+        if (!_initialized) {
+          _certificateController.text = certificateNumber;
+          _isValid = certificateNumber.toUpperCase() ==
+              validCertificateId;
+          _initialized = true;
+        }
+
+        final recipient =
+            result['recipient']?.toString() ?? 'Guru Siddharth';
+
+        final course =
+            result['course']?.toString() ??
+                'Introduction to Strength & Training';
+
+        final issuedBy =
+            result['issuedBy']?.toString() ?? 'Unschool';
+
+        final verifiedDate =
+            result['verifiedDate']?.toString() ?? 'Oct 2026';
 
         return Scaffold(
           backgroundColor: Colors.black,
           body: SafeArea(
+            bottom: false,
             child: Column(
               children: [
-                // ============================================================
-                // HEADER / STATUS AREA
-                // ============================================================
-                SizedBox(
+                // HEADER
+                Container(
                   height: 72,
+                  width: double.infinity,
+                  color: Colors.black,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                  ),
                   child: Row(
                     children: [
-                      IconButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: Colors.white,
-                          size: 21,
+                      SizedBox(
+                        width: 152,
+                        child: Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () => Navigator.pop(context),
+                              child: const SizedBox(
+                                width: 20,
+                                height: 40,
+                                child: Icon(
+                                  Icons.arrow_back,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            SizedBox(
+                              width: 120,
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Poppins',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Expanded(
-                        child: Text(
-                          title,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: _openNotifications,
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              const Icon(
+                                Icons.notifications_none,
+                                color: Colors.white,
+                                size: 24,
+                              ),
+                              if (_notificationOn)
+                                Positioned(
+                                  right: 0,
+                                  top: 0,
+                                  child: Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF10B981),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
                     ],
                   ),
                 ),
 
-                // ============================================================
-                // CURVED DISPLAY
-                // Width: 390
-                // Top: 119
-                // Radius: 25
-                // ============================================================
+                // SHEET
                 Expanded(
                   child: Container(
                     width: double.infinity,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF3F6FA),
+                      color: Color(0xFFF4F8FB),
                       borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(25),
-                        topRight: Radius.circular(25),
+                        topLeft: Radius.circular(24),
+                        topRight: Radius.circular(24),
                       ),
                     ),
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(
-                        16,
-                        26,
-                        16,
-                        30,
+                        20,
+                        24,
+                        20,
+                        32,
                       ),
                       child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // ==================================================
-                          // SCANNER CONTAINER
-                          // 358 x 240
-                          // Padding: 20
-                          // Gap: 12
-                          // Radius: 16
-                          // ==================================================
+                          // QR SCANNER CARD
                           Container(
-                            width: 358,
-                            height: 240,
-                            padding: const EdgeInsets.all(20),
+                            width: 350,
+                            height: 226,
+                            padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius:
-                              BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(16),
                               boxShadow: [
                                 BoxShadow(
-                                  color:
-                                  Colors.black.withOpacity(0.07),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 5),
+                                  color: Colors.black.withOpacity(0.06),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
                                 ),
                               ],
                             ),
                             child: Column(
-                              mainAxisAlignment:
-                              MainAxisAlignment.center,
                               children: [
-                                // ==========================================
-                                // VIEWFINDER
-                                // 140 x 140
-                                // Radius: 12
-                                // Border: 3
-                                // Dash: 15 / 10
-                                // ==========================================
-                                SizedBox(
-                                  width: 140,
-                                  height: 140,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      CustomPaint(
-                                        size:
-                                        const Size(140, 140),
-                                        painter:
-                                        _DashedBorderPainter(),
-                                      ),
-
-                                      // ====================================
-                                      // QR CODE
-                                      // 44 x 44
-                                      // Opacity: 0.15
-                                      // ====================================
-                                      Opacity(
-                                        opacity: 0.15,
-                                        child: Image.asset(
-                                          'assets/images/qr-code.png',
-                                          width: 44,
-                                          height: 44,
-                                          fit: BoxFit.contain,
-                                          errorBuilder: (
-                                              context,
-                                              error,
-                                              stackTrace,
-                                              ) {
-                                            return const Icon(
-                                              Icons.qr_code_2,
-                                              size: 44,
-                                              color:
-                                              Color(0xFF252525),
-                                            );
-                                          },
+                                Image.asset(
+                                  'assets/images/scan-frame.png',
+                                  width: 160,
+                                  height: 160,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (
+                                      context,
+                                      error,
+                                      stackTrace,
+                                      ) {
+                                    return Container(
+                                      width: 160,
+                                      height: 160,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: const Color(0xFF004097),
+                                          width: 2,
                                         ),
+                                        borderRadius:
+                                        BorderRadius.circular(12),
                                       ),
-
-                                      // ====================================
-                                      // RED SCAN LINE
-                                      // ====================================
-                                      Positioned(
-                                        left: 8,
-                                        right: 8,
-                                        child: Container(
-                                          height: 2,
-                                          color: const Color(
-                                            0xFFFF4B4B,
-                                          ),
-                                        ),
+                                      child: const Icon(
+                                        Icons.qr_code_2,
+                                        size: 55,
+                                        color: Color(0xFF004097),
                                       ),
-                                    ],
-                                  ),
+                                    );
+                                  },
                                 ),
-
-                                const SizedBox(height: 12),
-
-                                // ==========================================
-                                // ALIGN QR CODE WITHIN FRAME
-                                // 179 x 20
-                                // Poppins SemiBold 13
-                                // ==========================================
+                                const SizedBox(height: 16),
                                 SizedBox(
-                                  width: 179,
-                                  height: 20,
+                                  width: 164,
+                                  height: 18,
                                   child: Text(
                                     qrInstruction,
                                     textAlign: TextAlign.center,
                                     maxLines: 1,
-                                    overflow:
-                                    TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Color(0xFF6B6D77),
+                                      color: Color(0xFF71717A),
                                       fontFamily: 'Poppins',
-                                      fontSize: 13,
-                                      fontWeight:
-                                      FontWeight.w600,
-                                      height: 1.0,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      height: 1.5,
                                     ),
                                   ),
                                 ),
@@ -237,190 +303,116 @@ class VerifyCertificateScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
 
-                          // ==================================================
-                          // MANUAL SECTION
-                          // 358 x 73
-                          // Gap: 10
-                          // ==================================================
+                          // VERIFY MANUALLY
                           SizedBox(
-                            width: 358,
-                            height: 73,
+                            width: 350,
+                            height: 71,
                             child: Column(
                               crossAxisAlignment:
                               CrossAxisAlignment.start,
                               children: [
-                                // ==========================================
-                                // OR VERIFY MANUALLY
-                                // EXACT: 130 x 18
-                                // ==========================================
                                 SizedBox(
-                                  width: 130,
-                                  height: 18,
-                                  child: FittedBox(
-                                    alignment:
-                                    Alignment.centerLeft,
-                                    fit: BoxFit.contain,
-                                    child: Text(
-                                      manualVerificationTitle,
-                                      maxLines: 1,
-                                      style: const TextStyle(
-                                        color:
-                                        Color(0xFF6C6D75),
-                                        fontFamily: 'Poppins',
-                                        fontSize: 12,
-                                        fontWeight:
-                                        FontWeight.w700,
-                                        height: 1.0,
-                                        letterSpacing: 1.0,
-                                      ),
+                                  width: 116,
+                                  height: 15,
+                                  child: Text(
+                                    manualTitle.toUpperCase(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xFF71717A),
+                                      fontFamily: 'Poppins',
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.6,
+                                      height: 1.5,
                                     ),
                                   ),
                                 ),
-
-                                const SizedBox(height: 10),
-
-                                // ==========================================
-                                // INPUT + VERIFY BUTTON
-                                // ==========================================
+                                const SizedBox(height: 8),
                                 SizedBox(
-                                  height: 45,
+                                  width: 350,
+                                  height: 48,
                                   child: Row(
                                     children: [
-                                      // ====================================
-                                      // TEXT INPUT
-                                      // 268 x 45
-                                      // ====================================
+                                      // INPUT
                                       SizedBox(
-                                        width: 268,
-                                        height: 45,
+                                        width: 248,
+                                        height: 48,
                                         child: TextField(
                                           controller:
-                                          TextEditingController(
-                                            text:
-                                            certificateNumber,
-                                          ),
-                                          style:
-                                          const TextStyle(
-                                            color:
-                                            Color(0xFF252525),
+                                          _certificateController,
+                                          textCapitalization:
+                                          TextCapitalization.characters,
+                                          onSubmitted: (_) =>
+                                              _verifyCertificate(),
+                                          style: const TextStyle(
+                                            color: Color(0xFF18181B),
                                             fontFamily: 'Poppins',
                                             fontSize: 14,
-                                            fontWeight:
-                                            FontWeight.w400,
-                                            height: 1.0,
+                                            fontWeight: FontWeight.w400,
                                           ),
-                                          decoration:
-                                          InputDecoration(
+                                          decoration: InputDecoration(
                                             filled: true,
-                                            fillColor:
-                                            Colors.white,
+                                            fillColor: Colors.white,
                                             contentPadding:
-                                            const EdgeInsets
-                                                .fromLTRB(
-                                              16,
-                                              12,
-                                              16,
-                                              12,
+                                            const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 13,
                                             ),
-                                            border:
-                                            OutlineInputBorder(
+                                            border: OutlineInputBorder(
                                               borderRadius:
-                                              BorderRadius
-                                                  .circular(8),
-                                              borderSide:
-                                              const BorderSide(
-                                                color: Color(
-                                                    0xFFD1D1D1),
-                                                width: 1,
+                                              BorderRadius.circular(8),
+                                              borderSide: const BorderSide(
+                                                color: Color(0xFFD4D4D8),
                                               ),
                                             ),
                                             enabledBorder:
                                             OutlineInputBorder(
                                               borderRadius:
-                                              BorderRadius
-                                                  .circular(8),
-                                              borderSide:
-                                              const BorderSide(
-                                                color: Color(
-                                                    0xFFD1D1D1),
-                                                width: 1,
+                                              BorderRadius.circular(8),
+                                              borderSide: const BorderSide(
+                                                color: Color(0xFFD4D4D8),
                                               ),
                                             ),
                                             focusedBorder:
                                             OutlineInputBorder(
                                               borderRadius:
-                                              BorderRadius
-                                                  .circular(8),
-                                              borderSide:
-                                              const BorderSide(
-                                                color: Color(
-                                                    0xFFD1D1D1),
-                                                width: 1,
+                                              BorderRadius.circular(8),
+                                              borderSide: const BorderSide(
+                                                color: Color(0xFF004097),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
 
-                                      const SizedBox(width: 8),
+                                      const SizedBox(width: 12),
 
-                                      // ====================================
                                       // VERIFY BUTTON
-                                      // 82 x 45
-                                      // ====================================
                                       SizedBox(
-                                        width: 82,
-                                        height: 45,
+                                        width: 90,
+                                        height: 48,
                                         child: ElevatedButton(
-                                          onPressed: () {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                const CertificateScreen(),
-                                              ),
-                                            );
-                                          },
-                                          style: ElevatedButton
-                                              .styleFrom(
+                                          onPressed: _verifyCertificate,
+                                          style: ElevatedButton.styleFrom(
                                             backgroundColor:
-                                            const Color(
-                                                0xFF0754A8),
-                                            foregroundColor:
-                                            Colors.white,
-                                            padding:
-                                            const EdgeInsets
-                                                .fromLTRB(
-                                              20,
-                                              12,
-                                              20,
-                                              12,
-                                            ),
-                                            minimumSize:
-                                            const Size(82, 45),
-                                            shape:
-                                            RoundedRectangleBorder(
-                                              borderRadius:
-                                              BorderRadius
-                                                  .circular(78),
-                                            ),
+                                            const Color(0xFF004097),
+                                            foregroundColor: Colors.white,
                                             elevation: 0,
+                                            padding: EdgeInsets.zero,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                              BorderRadius.circular(50),
+                                            ),
                                           ),
                                           child: Text(
                                             verifyButton,
-                                            maxLines: 1,
-                                            overflow:
-                                            TextOverflow
-                                                .ellipsis,
-                                            style:
-                                            const TextStyle(
+                                            style: const TextStyle(
                                               fontFamily: 'Poppins',
                                               fontSize: 14,
-                                              fontWeight:
-                                              FontWeight.w600,
-                                              height: 1.0,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ),
@@ -432,66 +424,46 @@ class VerifyCertificateScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
 
-                          // ==================================================
-                          // RESULT SECTION
-                          // 358 x 148
-                          // Gap: 12
-                          // ==================================================
+                          // VERIFICATION RESULTS
                           SizedBox(
-                            width: 358,
-                            height: 148,
+                            width: 350,
                             child: Column(
                               crossAxisAlignment:
                               CrossAxisAlignment.start,
                               children: [
-                                // ==========================================
-                                // VERIFICATION RESULTS
-                                // EXACT: 137 x 18
-                                // ==========================================
                                 SizedBox(
-                                  width: 137,
-                                  height: 18,
-                                  child: FittedBox(
-                                    alignment:
-                                    Alignment.centerLeft,
-                                    fit: BoxFit.contain,
-                                    child: Text(
-                                      verificationResultsTitle,
-                                      maxLines: 1,
-                                      style: const TextStyle(
-                                        color:
-                                        Color(0xFF6C6D75),
-                                        fontFamily: 'Poppins',
-                                        fontSize: 12,
-                                        fontWeight:
-                                        FontWeight.w700,
-                                        height: 1.0,
-                                        letterSpacing: 1.0,
-                                      ),
+                                  height: 15,
+                                  child: Text(
+                                    resultsTitle.toUpperCase(),
+                                    style: const TextStyle(
+                                      color: Color(0xFF71717A),
+                                      fontFamily: 'Poppins',
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.6,
+                                      height: 1.5,
                                     ),
                                   ),
                                 ),
 
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 8),
 
-                                // ==========================================
                                 // RESULT CARD
-                                // ==========================================
                                 Container(
-                                  width: 358,
-                                  height: 118,
-                                  padding:
-                                  const EdgeInsets.all(14),
+                                  width: 350,
+                                  height: 113,
+                                  padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color:
-                                    const Color(0xFFE9FFF6),
-                                    borderRadius:
-                                    BorderRadius.circular(11),
+                                    color: _isValid
+                                        ? const Color(0xFFECFDF5)
+                                        : const Color(0xFFFEF2F2),
+                                    borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: const Color(
-                                          0xFF64E6B5),
+                                      color: _isValid
+                                          ? const Color(0xFFA7F3D0)
+                                          : const Color(0xFFFECACA),
                                       width: 1,
                                     ),
                                   ),
@@ -499,189 +471,86 @@ class VerifyCertificateScreen extends StatelessWidget {
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                     children: [
-                                      // ====================================
-                                      // STATUS BADGE
-                                      // 24 x 24
-                                      // ====================================
-                                      Container(
-                                        width: 24,
-                                        height: 24,
-                                        decoration:
-                                        const BoxDecoration(
-                                          color:
-                                          Color(0xFF08B982),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.check,
-                                          color: Colors.white,
-                                          size: 16,
+                                      // STATUS ICON
+                                      SizedBox(
+                                        width: 28,
+                                        height: 28,
+                                        child: Image.asset(
+                                          _isValid
+                                              ? 'assets/images/status_icon.png'
+                                              : 'assets/images/invalid_icon.png',
+                                          width: 28,
+                                          height: 28,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (
+                                              context,
+                                              error,
+                                              stackTrace,
+                                              ) {
+                                            return Container(
+                                              decoration: BoxDecoration(
+                                                color: _isValid
+                                                    ? const Color(0xFF10B981)
+                                                    : const Color(0xFFEF4444),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Icon(
+                                                _isValid
+                                                    ? Icons.check
+                                                    : Icons.close,
+                                                color: Colors.white,
+                                                size: 18,
+                                              ),
+                                            );
+                                          },
                                         ),
                                       ),
 
                                       const SizedBox(width: 12),
 
-                                      // ====================================
-                                      // INFO STACK
-                                      // 290 x 86
-                                      // Gap: 4
-                                      // ====================================
+                                      // RESULT CONTENT
                                       SizedBox(
-                                        width: 290,
-                                        height: 86,
+                                        width: 276,
+                                        height: 79,
                                         child: Column(
                                           crossAxisAlignment:
-                                          CrossAxisAlignment
-                                              .start,
+                                          CrossAxisAlignment.start,
                                           children: [
-                                            // ==============================
-                                            // VALID CERTIFICATE
-                                            // 118 x 21
-                                            // ==============================
                                             SizedBox(
-                                              width: 118,
                                               height: 21,
                                               child: Text(
-                                                result['status'],
+                                                _isValid
+                                                    ? 'Valid Certificate'
+                                                    : 'Invalid Certificate',
                                                 maxLines: 1,
-                                                overflow:
-                                                TextOverflow
-                                                    .ellipsis,
-                                                style:
-                                                const TextStyle(
-                                                  color: Color(
-                                                      0xFF202124),
-                                                  fontFamily:
-                                                  'Poppins',
+                                                style: const TextStyle(
+                                                  color: Color(0xFF18181B),
+                                                  fontFamily: 'Poppins',
                                                   fontSize: 14,
-                                                  fontWeight:
-                                                  FontWeight
-                                                      .w700,
-                                                  height: 1.0,
+                                                  fontWeight: FontWeight.w600,
+                                                  height: 1.5,
                                                 ),
                                               ),
                                             ),
 
-                                            const SizedBox(
-                                                height: 4),
+                                            const SizedBox(height: 4),
 
-                                            // ==============================
-                                            // RECIPIENT
-                                            // ==============================
-                                            RichText(
-                                              maxLines: 1,
-                                              overflow:
-                                              TextOverflow
-                                                  .ellipsis,
-                                              text: TextSpan(
-                                                style:
-                                                const TextStyle(
-                                                  color: Color(
-                                                      0xFF666872),
-                                                  fontFamily:
-                                                  'Poppins',
+                                            Expanded(
+                                              child: Text(
+                                                _isValid
+                                                    ? 'Recipient: $recipient\n'
+                                                    'Course: $course\n'
+                                                    '$issuedBy • Verified $verifiedDate'
+                                                    : 'The certificate ID was not found in our database. Please double-check the ID or try scanning again.',
+                                                maxLines: 3,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Color(0xFF71717A),
+                                                  fontFamily: 'Poppins',
                                                   fontSize: 12,
-                                                  fontWeight:
-                                                  FontWeight
-                                                      .w400,
-                                                  height: 1.0,
+                                                  fontWeight: FontWeight.w400,
+                                                  height: 1.5,
                                                 ),
-                                                children: [
-                                                  TextSpan(
-                                                    text:
-                                                    '${result['recipientLabel']} ',
-                                                  ),
-                                                  TextSpan(
-                                                    text: result[
-                                                    'recipient'],
-                                                    style:
-                                                    const TextStyle(
-                                                      color: Color(
-                                                          0xFF252525),
-                                                      fontFamily:
-                                                      'Poppins',
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                      FontWeight
-                                                          .w700,
-                                                      height: 1.0,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-
-                                            const SizedBox(
-                                                height: 4),
-
-                                            // ==============================
-                                            // COURSE
-                                            // ==============================
-                                            RichText(
-                                              maxLines: 1,
-                                              overflow:
-                                              TextOverflow
-                                                  .ellipsis,
-                                              text: TextSpan(
-                                                style:
-                                                const TextStyle(
-                                                  color: Color(
-                                                      0xFF666872),
-                                                  fontFamily:
-                                                  'Poppins',
-                                                  fontSize: 12,
-                                                  fontWeight:
-                                                  FontWeight
-                                                      .w400,
-                                                  height: 1.0,
-                                                ),
-                                                children: [
-                                                  TextSpan(
-                                                    text:
-                                                    '${result['courseLabel']} ',
-                                                  ),
-                                                  TextSpan(
-                                                    text: result[
-                                                    'course'],
-                                                    style:
-                                                    const TextStyle(
-                                                      color: Color(
-                                                          0xFF252525),
-                                                      fontFamily:
-                                                      'Poppins',
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                      FontWeight
-                                                          .w700,
-                                                      height: 1.0,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-
-                                            const SizedBox(
-                                                height: 4),
-
-                                            // ==============================
-                                            // ISSUED BY + DATE
-                                            // ==============================
-                                            Text(
-                                              '${result['issuedBy']} • ${result['verifiedDate']}',
-                                              maxLines: 1,
-                                              overflow:
-                                              TextOverflow
-                                                  .ellipsis,
-                                              style:
-                                              const TextStyle(
-                                                color: Color(
-                                                    0xFF666872),
-                                                fontFamily:
-                                                'Poppins',
-                                                fontSize: 11,
-                                                fontWeight:
-                                                FontWeight.w400,
-                                                height: 1.0,
                                               ),
                                             ),
                                           ],
@@ -704,73 +573,5 @@ class VerifyCertificateScreen extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-// ============================================================================
-// DASHED VIEWFINDER BORDER
-// Width  : 140
-// Height : 140
-// Border : 3px
-// Radius : 12px
-// Dashes : 15px
-// Space  : 10px
-// ============================================================================
-
-class _DashedBorderPainter extends CustomPainter {
-  @override
-  void paint(
-      Canvas canvas,
-      Size size,
-      ) {
-    final paint = Paint()
-      ..color = const Color(0xFF252525)
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke;
-
-    const double dashWidth = 15.0;
-    const double dashSpace = 10.0;
-    const double radius = 12.0;
-
-    final RRect roundedRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-        1.5,
-        1.5,
-        size.width - 3,
-        size.height - 3,
-      ),
-      const Radius.circular(radius),
-    );
-
-    final Path path = Path()..addRRect(roundedRect);
-
-    final metrics = path.computeMetrics();
-
-    for (final metric in metrics) {
-      double distance = 0;
-
-      while (distance < metric.length) {
-        final double next = distance + dashWidth;
-
-        canvas.drawPath(
-          metric.extractPath(
-            distance,
-            next > metric.length
-                ? metric.length
-                : next,
-          ),
-          paint,
-        );
-
-        distance = next + dashSpace;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(
-      covariant CustomPainter oldDelegate,
-      ) {
-    return false;
   }
 }
