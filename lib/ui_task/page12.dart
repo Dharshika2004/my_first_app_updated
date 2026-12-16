@@ -1,4 +1,3 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,773 +17,395 @@ class Page12 extends StatefulWidget {
 }
 
 class _Page12State extends State<Page12> {
-  final PageController _pageController =
-  PageController();
-
-  Timer? _timer;
+  static const Color blue = Color(0xFF004097);
+  static const Color background = Color(0xFFF4F8FB);
+  static const Color primaryText = Color(0xFF18181B);
+  static const Color secondaryText = Color(0xFF71717A);
+  static const Color green = Color(0xFF10B981);
+  static const Color greenBg = Color(0xFFEAFBF3);
+  static const Color red = Color(0xFFEF4444);
+  static const Color redBg = Color(0xFFFFEEEE);
 
   int currentPage = 0;
 
-  // =========================================================
-  // COLORS
-  // =========================================================
+  int? getUserAnswer(int index) {
+    if (index >= widget.userAnswers.length) return null;
 
-  static const Color lightBg =
-  Color(0xFFF3F8FC);
+    final answer = widget.userAnswers[index];
 
-  static const Color alertRed =
-  Color(0xFFEF4444);
+    if (answer == null) return null;
+    if (answer is int) return answer;
 
-  static const Color blue =
-  Color(0xFF064EA8);
-
-  // =========================================================
-  // TIMER
-  // =========================================================
-
-  int remainingSeconds = 45 * 60;
-
-  @override
-  void initState() {
-    super.initState();
-    _startTimer();
+    return int.tryParse(answer.toString());
   }
 
-  // =========================================================
-  // START TIMER
-  // =========================================================
+  int getCorrectAnswer(Map<String, dynamic> question) {
+    return int.tryParse(
+      question['correctAnswer']?.toString() ?? '',
+    ) ??
+        -1;
+  }
 
-  void _startTimer() {
-    _timer = Timer.periodic(
-      const Duration(seconds: 1),
-          (timer) {
-        if (!mounted) {
-          timer.cancel();
-          return;
-        }
-
-        if (remainingSeconds > 0) {
-          setState(() {
-            remainingSeconds--;
-          });
-        } else {
-          timer.cancel();
-          _showTimeUpDialog();
-        }
-      },
+  Widget header() {
+    return Container(
+      height: 72,
+      color: Colors.black,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(
+              Icons.arrow_back,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Review Answers',
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const Icon(
+            Icons.notifications_none,
+            color: Colors.white,
+            size: 24,
+          ),
+        ],
+      ),
     );
   }
 
-  // =========================================================
-  // TIME UP
-  // =========================================================
+  Widget answerOption({
+    required String text,
+    required bool isCorrect,
+    required bool isWrong,
+  }) {
+    Color bg = Colors.white;
+    Color textColor = primaryText;
+    IconData? icon;
 
-  void _showTimeUpDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(
-            "Time's Up!",
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.w700,
+    if (isCorrect) {
+      bg = greenBg;
+      textColor = const Color(0xFF047857);
+      icon = Icons.check;
+    } else if (isWrong) {
+      bg = redBg;
+      textColor = red;
+      icon = Icons.close;
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 11,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+        // Red and Green borders removed.
+      ),
+      child: Row(
+        children: [
+          if (icon != null)
+            Icon(
+              icon,
+              color: isCorrect
+                  ? const Color(0xFF047857)
+                  : red,
+              size: 17,
+            )
+          else
+            const SizedBox(width: 17),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text(
+              text,
+              style: GoogleFonts.poppins(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: textColor,
+              ),
             ),
           ),
-          content: Text(
-            'Your exam time has ended.',
-            style: GoogleFonts.poppins(),
+          if (isCorrect)
+            Text(
+              'Correct',
+              style: GoogleFonts.poppins(
+                fontSize: 9,
+                color: const Color(0xFF047857),
+              ),
+            )
+          else if (isWrong)
+            Text(
+              'Your answer',
+              style: GoogleFonts.poppins(
+                fontSize: 9,
+                color: red,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget questionCard(
+      Map<String, dynamic> question,
+      int index,
+      int total,
+      ) {
+    final List options = question['options'] ?? [];
+    final int correctAnswer = getCorrectAnswer(question);
+    final int? userAnswer = getUserAnswer(index);
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'QUESTION ${index + 1} OF $total',
+            style: GoogleFonts.poppins(
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
+              color: secondaryText,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            question['question']?.toString() ?? '',
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: primaryText,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...List.generate(options.length, (optionIndex) {
+            final bool isCorrect = optionIndex == correctAnswer;
+
+            final bool isWrong =
+                userAnswer == optionIndex &&
+                    userAnswer != correctAnswer;
+
+            return answerOption(
+              text: options[optionIndex].toString(),
+              isCorrect: isCorrect,
+              isWrong: isWrong,
+            );
+          }),
+          if (userAnswer == null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'OK',
+                'Not answered',
                 style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
+                  fontSize: 10,
+                  color: secondaryText,
                 ),
               ),
             ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
-
-  // =========================================================
-  // FORMAT TIMER
-  // =========================================================
-
-  String _formatTimer() {
-    final int minutes =
-        remainingSeconds ~/ 60;
-
-    final int seconds =
-        remainingSeconds % 60;
-
-    return '${minutes.toString().padLeft(2, '0')}:'
-        '${seconds.toString().padLeft(2, '0')}';
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  // =========================================================
-  // BUILD
-  // =========================================================
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Map<String, dynamic>>(
       future: loadUiData(),
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+        if (snapshot.hasError) {
           return Scaffold(
-            backgroundColor: Colors.black,
             body: Center(
-              child: CircularProgressIndicator(
-                color: blue,
-              ),
+              child: Text('Error: ${snapshot.error}'),
             ),
           );
         }
 
-        final data =
-        snapshot.data!['page12'];
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
 
-        final List questions =
-            data['questions'] ?? [];
+        final data = snapshot.data!;
+        final page10 =
+        Map<String, dynamic>.from(data['page10'] ?? {});
+
+        final List questions = page10['questions'] ?? [];
+
+        if (questions.isEmpty) {
+          return const Scaffold(
+            body: Center(
+              child: Text('No questions available'),
+            ),
+          );
+        }
+
+        final int totalPages = (questions.length / 3).ceil();
+        final int startIndex = currentPage * 3;
+        final int endIndex =
+        (startIndex + 3).clamp(0, questions.length);
 
         return Scaffold(
           backgroundColor: Colors.black,
           body: SafeArea(
             child: Column(
               children: [
-                // =====================================================
-                // HEADER
-                // =====================================================
-
-                _header(
-                  data['title'] ?? 'Quiz',
-                ),
-
-                // =====================================================
-                // MAIN CONTAINER
-                // =====================================================
-
+                header(),
                 Expanded(
                   child: Container(
                     width: double.infinity,
-                    decoration:
-                    const BoxDecoration(
-                      color: lightBg,
-                      borderRadius:
-                      BorderRadius.only(
-                        topLeft:
-                        Radius.circular(30),
-                        topRight:
-                        Radius.circular(30),
+                    decoration: const BoxDecoration(
+                      color: background,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(24),
                       ),
                     ),
-                    child: ClipRRect(
-                      borderRadius:
-                      const BorderRadius.only(
-                        topLeft:
-                        Radius.circular(30),
-                        topRight:
-                        Radius.circular(30),
-                      ),
-                      child: Column(
-                        children: [
-                          // =================================================
-                          // RED WARNING
-                          // =================================================
-
-                          Container(
-                            width: double.infinity,
-                            color: alertRed,
-                            padding:
-                            const EdgeInsets
-                                .symmetric(
-                              vertical: 11,
-                              horizontal: 16,
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons
-                                      .warning_amber_rounded,
-                                  color:
-                                  Colors.white,
-                                  size: 20,
-                                ),
-
-                                const SizedBox(
-                                  width: 8,
-                                ),
-
-                                Expanded(
-                                  child: Text(
-                                    data[
-                                    'warningText'] ??
-                                        'Locked Exam Mode — Do not switch apps',
-                                    style:
-                                    GoogleFonts
-                                        .poppins(
-                                      color:
-                                      Colors.white,
-                                      fontWeight:
-                                      FontWeight
-                                          .w700,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // =================================================
-                          // PROCTOR + TIMER
-                          // =================================================
-
-                          Padding(
-                            padding:
-                            const EdgeInsets
-                                .symmetric(
-                              horizontal: 20,
-                              vertical: 13,
-                            ),
-                            child: Row(
-                              mainAxisAlignment:
-                              MainAxisAlignment
-                                  .spaceBetween,
-                              children: [
-                                // PROCTOR ACTIVE
-                                Container(
-                                  padding:
-                                  const EdgeInsets
-                                      .symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  decoration:
-                                  BoxDecoration(
-                                    color:
-                                    const Color(
-                                      0xFFFFEAEA,
-                                    ),
-                                    borderRadius:
-                                    BorderRadius
-                                        .circular(
-                                      20,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration:
-                                        const BoxDecoration(
-                                          color:
-                                          alertRed,
-                                          shape:
-                                          BoxShape
-                                              .circle,
-                                        ),
-                                      ),
-
-                                      const SizedBox(
-                                        width: 6,
-                                      ),
-
-                                      Text(
-                                        data[
-                                        'proctorText'] ??
-                                            'PROCTOR ACTIVE',
-                                        style:
-                                        GoogleFonts
-                                            .poppins(
-                                          color:
-                                          alertRed,
-                                          fontWeight:
-                                          FontWeight
-                                              .w800,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                // DYNAMIC TIMER
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons
-                                          .access_time,
-                                      size: 20,
-                                      color:
-                                      remainingSeconds <=
-                                          60
-                                          ? alertRed
-                                          : Colors
-                                          .black,
-                                    ),
-
-                                    const SizedBox(
-                                      width: 6,
-                                    ),
-
-                                    Text(
-                                      _formatTimer(),
-                                      style:
-                                      GoogleFonts
-                                          .poppins(
-                                        fontWeight:
-                                        FontWeight
-                                            .w800,
-                                        fontSize: 18,
-                                        color:
-                                        remainingSeconds <=
-                                            60
-                                            ? alertRed
-                                            : Colors
-                                            .black,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // =================================================
-                          // QUESTIONS
-                          // =================================================
-
-                          Expanded(
-                            child:
-                            PageView.builder(
-                              controller:
-                              _pageController,
-                              itemCount:
-                              questions.length,
-                              onPageChanged:
-                                  (index) {
-                                setState(() {
-                                  currentPage =
-                                      index;
-                                });
-                              },
-                              itemBuilder:
-                                  (
-                                  context,
-                                  index,
-                                  ) {
-                                final q =
-                                questions[
-                                index];
-
-                                return SingleChildScrollView(
-                                  padding:
-                                  const EdgeInsets
-                                      .symmetric(
-                                    horizontal: 20,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment
-                                        .start,
-                                    children: [
-                                      // =================================================
-                                      // QUESTION CARD
-                                      // =================================================
-
-                                      Container(
-                                        width:
-                                        double
-                                            .infinity,
-                                        padding:
-                                        const EdgeInsets
-                                            .all(
-                                          20,
-                                        ),
-                                        decoration:
-                                        BoxDecoration(
-                                          color:
-                                          Colors.white,
-                                          borderRadius:
-                                          BorderRadius
-                                              .circular(
-                                            20,
-                                          ),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color:
-                                              Color(
-                                                0x0A000000,
-                                              ),
-                                              blurRadius:
-                                              10,
-                                              offset:
-                                              Offset(
-                                                0,
-                                                4,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        child:
-                                        Column(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment
-                                              .start,
-                                          children: [
-                                            Text(
-                                              'QUESTION ${index + 1} OF ${questions.length}',
-                                              style:
-                                              GoogleFonts
-                                                  .poppins(
-                                                fontSize:
-                                                12,
-                                                fontWeight:
-                                                FontWeight
-                                                    .w800,
-                                                color:
-                                                const Color(
-                                                  0xFF777A80,
-                                                ),
-                                                letterSpacing:
-                                                0.5,
-                                              ),
-                                            ),
-
-                                            const SizedBox(
-                                              height: 12,
-                                            ),
-
-                                            Text(
-                                              q['question'] ??
-                                                  '',
-                                              style:
-                                              GoogleFonts
-                                                  .poppins(
-                                                fontSize:
-                                                17,
-                                                fontWeight:
-                                                FontWeight
-                                                    .w800,
-                                                height:
-                                                1.35,
-                                                color:
-                                                Colors
-                                                    .black,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-
-                                      const SizedBox(
-                                        height: 18,
-                                      ),
-
-                                      // =================================================
-                                      // OPTIONS
-                                      // =================================================
-
-                                      ...List.generate(
-                                        (q['options']
-                                        as List)
-                                            .length,
-                                            (optIndex) {
-                                          final optionText =
-                                          q['options']
-                                          [optIndex];
-
-                                          final bool
-                                          isCorrect =
-                                              q['correctAnswer'] ==
-                                                  optIndex;
-
-                                          return Container(
-                                            margin:
-                                            const EdgeInsets
-                                                .only(
-                                              bottom:
-                                              10,
-                                            ),
-                                            padding:
-                                            const EdgeInsets
-                                                .symmetric(
-                                              horizontal:
-                                              15,
-                                              vertical:
-                                              14,
-                                            ),
-                                            decoration:
-                                            BoxDecoration(
-                                              color:
-                                              isCorrect
-                                                  ? const Color(
-                                                0xFFEAF5FD,
-                                              )
-                                                  : Colors
-                                                  .white,
-                                              borderRadius:
-                                              BorderRadius
-                                                  .circular(
-                                                14,
-                                              ),
-                                              border:
-                                              Border.all(
-                                                color:
-                                                isCorrect
-                                                    ? blue
-                                                    : const Color(
-                                                  0xFFE2E8F0,
-                                                ),
-                                                width:
-                                                isCorrect
-                                                    ? 2
-                                                    : 1,
-                                              ),
-                                            ),
-                                            child:
-                                            Row(
-                                              children: [
-                                                Container(
-                                                  width:
-                                                  20,
-                                                  height:
-                                                  20,
-                                                  decoration:
-                                                  BoxDecoration(
-                                                    borderRadius:
-                                                    BorderRadius
-                                                        .circular(
-                                                      5,
-                                                    ),
-                                                    border:
-                                                    Border.all(
-                                                      color:
-                                                      isCorrect
-                                                          ? blue
-                                                          : const Color(
-                                                        0xFFCBD5E1,
-                                                      ),
-                                                      width:
-                                                      2,
-                                                    ),
-                                                  ),
-                                                  child:
-                                                  isCorrect
-                                                      ? const Icon(
-                                                    Icons.check,
-                                                    size:
-                                                    14,
-                                                    color:
-                                                    blue,
-                                                  )
-                                                      : null,
-                                                ),
-
-                                                const SizedBox(
-                                                  width:
-                                                  13,
-                                                ),
-
-                                                Expanded(
-                                                  child:
-                                                  Text(
-                                                    optionText,
-                                                    style:
-                                                    GoogleFonts
-                                                        .poppins(
-                                                      fontSize:
-                                                      14,
-                                                      fontWeight:
-                                                      isCorrect
-                                                          ? FontWeight.w700
-                                                          : FontWeight.w500,
-                                                      color:
-                                                      isCorrect
-                                                          ? blue
-                                                          : const Color(
-                                                        0xFF334155,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-
-                          // =================================================
-                          // ANSWER TRACKER
-                          // =================================================
-
-                          Padding(
-                            padding:
-                            const EdgeInsets
-                                .symmetric(
-                              vertical: 9,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(
+                              16, 16, 16, 8,
                             ),
                             child: Column(
-                              children: [
-                                Text(
-                                  'Answer Tracker Status',
-                                  style:
-                                  GoogleFonts
-                                      .poppins(
-                                    fontSize: 12,
-                                    fontWeight:
-                                    FontWeight
-                                        .w700,
-                                    color:
-                                    const Color(
-                                      0xFF64748B,
-                                    ),
-                                  ),
-                                ),
+                              children: List.generate(
+                                endIndex - startIndex,
+                                    (i) {
+                                  final index = startIndex + i;
 
-                                const SizedBox(
-                                  height: 7,
-                                ),
+                                  final question =
+                                  Map<String, dynamic>.from(
+                                    questions[index],
+                                  );
 
-                                SingleChildScrollView(
-                                  scrollDirection:
-                                  Axis.horizontal,
-                                  child: Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment
-                                        .center,
-                                    children:
-                                    List.generate(
-                                      questions
-                                          .length,
-                                          (dotIndex) =>
-                                          _buildDot(
-                                            dotIndex,
-                                          ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                                  return questionCard(
+                                    question,
+                                    index,
+                                    questions.length,
+                                  );
+                                },
+                              ),
                             ),
                           ),
-
-                          // =================================================
-                          // FOOTER
-                          // =================================================
-
-                          Padding(
-                            padding:
-                            const EdgeInsets
-                                .fromLTRB(
-                              20,
-                              0,
-                              20,
-                              18,
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  data[
-                                  'footerWarningText'] ??
-                                      'Leaving this screen immediately forfeits your attempt.',
-                                  style:
-                                  GoogleFonts
-                                      .poppins(
-                                    color:
-                                    alertRed,
-                                    fontWeight:
-                                    FontWeight
-                                        .w700,
-                                    fontSize: 12,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            16, 8, 16, 16,
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                MainAxisAlignment.center,
+                                children: List.generate(
+                                  totalPages,
+                                      (index) => Container(
+                                    margin:
+                                    const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    width:
+                                    currentPage == index ? 20 : 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      color: currentPage == index
+                                          ? blue
+                                          : const Color(0xFFD4D4D8),
+                                      borderRadius:
+                                      BorderRadius.circular(10),
+                                    ),
                                   ),
-                                  textAlign:
-                                  TextAlign
-                                      .center,
                                 ),
-
-                                const SizedBox(
-                                  height: 10,
-                                ),
-
-                                SizedBox(
-                                  width:
-                                  double.infinity,
-                                  height: 52,
-                                  child:
-                                  ElevatedButton(
-                                    onPressed:
-                                    remainingSeconds >
-                                        0
-                                        ? () {
-                                      Navigator
-                                          .pop(
-                                        context,
-                                      );
+                              ),
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 48,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    if (currentPage > 0) {
+                                      setState(() {
+                                        currentPage--;
+                                      });
+                                    } else {
+                                      Navigator.pop(context);
                                     }
-                                        : null,
-                                    style:
-                                    ElevatedButton
-                                        .styleFrom(
-                                      backgroundColor:
-                                      const Color(
-                                        0xFF94A3B8,
-                                      ),
-                                      elevation: 0,
-                                      shape:
-                                      RoundedRectangleBorder(
-                                        borderRadius:
-                                        BorderRadius
-                                            .circular(
-                                          27,
-                                        ),
-                                      ),
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: blue,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    shape: const StadiumBorder(),
+                                  ),
+                                  child: Text(
+                                    currentPage == 0
+                                        ? 'Back to Results'
+                                        : 'Previous',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                    child:
-                                    Text(
-                                      data[
-                                      'submitBtnText'] ??
-                                          'Submit Exam',
-                                      style:
-                                      GoogleFonts
-                                          .poppins(
-                                        fontSize:
-                                        17,
-                                        fontWeight:
-                                        FontWeight
-                                            .w700,
-                                        color:
-                                        Colors.white,
+                                  ),
+                                ),
+                              ),
+                              if (currentPage < totalPages - 1) ...[
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 42,
+                                  child: OutlinedButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        currentPage++;
+                                      });
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: blue,
+                                      side: const BorderSide(
+                                        color: blue,
+                                      ),
+                                      shape: const StadiumBorder(),
+                                    ),
+                                    child: Text(
+                                      'Next',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
                                 ),
                               ],
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -793,87 +414,6 @@ class _Page12State extends State<Page12> {
           ),
         );
       },
-    );
-  }
-
-  // =========================================================
-  // HEADER
-  // =========================================================
-
-  Widget _header(String title) {
-    return SizedBox(
-      height: 60,
-      child: Padding(
-        padding:
-        const EdgeInsets.symmetric(
-          horizontal: 16,
-        ),
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 26,
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-              },
-            ),
-
-            const SizedBox(
-              width: 8,
-            ),
-
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow:
-                TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight:
-                  FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // =========================================================
-  // ANSWER TRACKER DOT
-  // =========================================================
-
-  Widget _buildDot(int index) {
-    final bool isCurrent =
-        currentPage == index;
-
-    return Container(
-      margin:
-      const EdgeInsets.symmetric(
-        horizontal: 4,
-      ),
-      width: 12,
-      height: 12,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isCurrent
-            ? Colors.transparent
-            : (index < currentPage
-            ? Colors.black
-            : Colors.white),
-        border: Border.all(
-          color: isCurrent
-              ? blue
-              : const Color(0xFFCBD5E1),
-          width: isCurrent ? 3 : 1,
-        ),
-      ),
     );
   }
 }

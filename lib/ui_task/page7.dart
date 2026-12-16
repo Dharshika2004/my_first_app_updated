@@ -1,34 +1,48 @@
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ui_loader.dart';
 import 'app_header.dart';
 
 class Page7 extends StatefulWidget {
   final int lessonIndex;
-  final List<Map<String, dynamic>> lessons;
+  final List<dynamic> lessons;
 
   const Page7({
     super.key,
     required this.lessonIndex,
-    this.lessons = const [],
+    required this.lessons,
   });
 
-  // =========================================================
-  // LESSON COMPLETION STORAGE
-  // =========================================================
-
   static final Set<String> completedLessonIds = <String>{};
+  static const String _lessonStorageKey = 'completed_lesson_ids';
+
+  static Future<void> loadCompletedLessons() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedIds = prefs.getStringList(_lessonStorageKey) ?? [];
+
+    completedLessonIds
+      ..clear()
+      ..addAll(savedIds);
+  }
 
   static bool isLessonCompleted(String lessonId) {
     return completedLessonIds.contains(lessonId);
   }
 
-  static void markLessonCompleted(String lessonId) {
-    if (lessonId.isNotEmpty) {
-      completedLessonIds.add(lessonId);
-    }
+  static Future<void> markLessonCompleted(String lessonId) async {
+    if (lessonId.isEmpty) return;
+
+    completedLessonIds.add(lessonId);
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _lessonStorageKey,
+      completedLessonIds.toList(),
+    );
   }
 
   @override
@@ -36,1050 +50,587 @@ class Page7 extends StatefulWidget {
 }
 
 class _Page7State extends State<Page7> {
-  static const Color blue = Color(0xFF0754A8);
-  static const Color background = Color(0xFFF3F8FC);
+  final Color blue = const Color(0xFF0B4F9C);
+  final Color lightBlue = const Color(0xFFF3F8FB);
+  final Color darkText = const Color(0xFF17191C);
+  final Color greyText = const Color(0xFF70757A);
+  final Color green = const Color(0xFF36B98B);
 
-  VideoPlayerController? _controller;
-  Future<void>? _initializeVideoFuture;
+  VideoPlayerController? _videoController;
+  List<dynamic> _lessons = [];
 
-  List<Map<String, dynamic>> _lessons = [];
+  int _selectedTab = 0;
 
-  int selectedTab = 0;
-
+  bool _isLoading = true;
   bool _lessonCompleted = false;
+  bool _completionSaving = false;
 
-  // =========================================================
-  // INIT
-  // =========================================================
+  String _lessonId = '';
+  String _lessonTitle = '';
+  String _lessonDescription = '';
+  String _videoUrl = '';
 
   @override
   void initState() {
     super.initState();
+    _initializePage();
+  }
+
+  Future<void> _initializePage() async {
+    await Page7.loadCompletedLessons();
+
+    if (!mounted) return;
 
     if (widget.lessons.isNotEmpty) {
       _lessons = widget.lessons;
-      _setCompletionStatus();
-      _loadVideo();
     } else {
-      _loadLessonsFromJson();
+      final data = await loadUiData();
+      final pageData = data['page7'];
+
+      if (pageData is Map && pageData['lessons'] is List) {
+        _lessons = pageData['lessons'];
+      }
     }
-  }
 
-  // =========================================================
-  // SET COMPLETION STATUS
-  // =========================================================
-
-  void _setCompletionStatus() {
     if (_lessons.isEmpty) {
-      _lessonCompleted = false;
+      if (mounted) setState(() => _isLoading = false);
       return;
     }
 
-    final int safeIndex = widget.lessonIndex.clamp(
-      0,
-      _lessons.length - 1,
-    );
+    final int safeIndex =
+    widget.lessonIndex.clamp(0, _lessons.length - 1);
 
-    final Map<String, dynamic> lesson = _lessons[safeIndex];
+    final lesson = _lessons[safeIndex];
 
-    final String lessonId =
-        lesson['id']?.toString() ?? '';
+    if (lesson is! Map) {
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
 
-    _lessonCompleted =
-        lessonId.isNotEmpty &&
-            Page7.isLessonCompleted(lessonId);
+    _lessonId = lesson['id']?.toString() ?? '';
+    _lessonTitle = lesson['title']?.toString() ?? 'Lesson';
+    _lessonDescription = lesson['description']?.toString() ?? '';
+    _videoUrl = lesson['videoUrl']?.toString() ?? '';
+
+    _lessonCompleted = Page7.isLessonCompleted(_lessonId);
+
+    await _initializeVideo();
+
+    if (!mounted) return;
+
+    setState(() => _isLoading = false);
   }
 
-  // =========================================================
-  // LOAD LESSONS
-  // =========================================================
+  Future<void> _initializeVideo() async {
+    if (_videoUrl.isEmpty) return;
 
-  Future<void> _loadLessonsFromJson() async {
     try {
-      final data = await loadUiData();
+      _videoController = VideoPlayerController.networkUrl(
+        Uri.parse(_videoUrl),
+      );
 
-      final dynamic page7Data = data['page7'];
+      await _videoController!.initialize();
+      _videoController!.addListener(_videoListener);
 
-      if (page7Data is Map) {
-        final dynamic lessonsData = page7Data['lessons'];
+      if (mounted) setState(() {});
+    } catch (e) {
+      debugPrint('Video initialization error: $e');
+    }
+  }
 
-        if (lessonsData is List) {
-          _lessons = lessonsData
-              .map(
-                (item) => Map<String, dynamic>.from(
-              item as Map,
-            ),
-          )
-              .toList();
-        }
-      }
+  void _videoListener() {
+    final controller = _videoController;
+
+    if (controller == null || !controller.value.isInitialized) {
+      return;
+    }
+
+    // Complete only when actual playback reaches the end.
+    if (controller.value.isCompleted && !_lessonCompleted) {
+      _completeLesson();
+    }
+
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _completeLesson() async {
+    if (_lessonCompleted ||
+        _completionSaving ||
+        _lessonId.isEmpty) {
+      return;
+    }
+
+    _completionSaving = true;
+
+    try {
+      await Page7.markLessonCompleted(_lessonId);
 
       if (!mounted) return;
 
-      _setCompletionStatus();
-
-      setState(() {});
-
-      _loadVideo();
-    } catch (e) {
-      debugPrint(
-        'Page7 JSON loading error: $e',
-      );
+      setState(() {
+        _lessonCompleted = true;
+      });
+    } finally {
+      _completionSaving = false;
     }
   }
-
-  // =========================================================
-  // LOAD VIDEO
-  // =========================================================
-
-  void _loadVideo() {
-    if (_lessons.isEmpty) {
-      return;
-    }
-
-    final int safeIndex = widget.lessonIndex.clamp(
-      0,
-      _lessons.length - 1,
-    );
-
-    final Map<String, dynamic> lesson =
-    _lessons[safeIndex];
-
-    final String videoUrl =
-        lesson['videoUrl']?.toString() ??
-            'https://thsolutions.in/Fitness.mp4';
-
-    _controller?.removeListener(_videoListener);
-    _controller?.dispose();
-
-    _controller = VideoPlayerController.networkUrl(
-      Uri.parse(videoUrl),
-    );
-
-    _controller!.addListener(_videoListener);
-
-    _initializeVideoFuture =
-        _controller!.initialize().then((_) {
-          if (mounted) {
-            setState(() {});
-          }
-        });
-  }
-
-  // =========================================================
-  // VIDEO LISTENER
-  // =========================================================
-
-  void _videoListener() {
-    final VideoPlayerController? controller =
-        _controller;
-
-    if (controller == null) return;
-
-    if (!controller.value.isInitialized) {
-      return;
-    }
-
-    if (_lessonCompleted) {
-      return;
-    }
-
-    final Duration position =
-        controller.value.position;
-
-    final Duration duration =
-        controller.value.duration;
-
-    if (duration <= Duration.zero) {
-      return;
-    }
-
-    // =======================================================
-    // LESSON COMPLETE WHEN VIDEO REACHES END
-    // This works for:
-    // 1. Normal playback
-    // 2. Dragging progress bar to the end
-    // =======================================================
-
-    final bool reachedEnd =
-        position >=
-            duration -
-                const Duration(
-                  milliseconds: 500,
-                );
-
-    if (reachedEnd) {
-      _markCurrentLessonCompleted();
-    }
-  }
-
-  // =========================================================
-  // MARK CURRENT LESSON COMPLETED
-  // =========================================================
-
-  void _markCurrentLessonCompleted() {
-    if (_lessonCompleted) {
-      return;
-    }
-
-    if (_lessons.isEmpty) {
-      return;
-    }
-
-    final int safeIndex = widget.lessonIndex.clamp(
-      0,
-      _lessons.length - 1,
-    );
-
-    final Map<String, dynamic> lesson =
-    _lessons[safeIndex];
-
-    final String lessonId =
-        lesson['id']?.toString() ?? '';
-
-    if (lessonId.isEmpty) {
-      return;
-    }
-
-    Page7.markLessonCompleted(lessonId);
-
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      _lessonCompleted = true;
-    });
-  }
-
-  // =========================================================
-  // DISPOSE
-  // =========================================================
-
-  @override
-  void dispose() {
-    _controller?.removeListener(_videoListener);
-    _controller?.dispose();
-
-    super.dispose();
-  }
-
-  // =========================================================
-  // POPPINS
-  // =========================================================
 
   TextStyle _poppins({
     double size = 14,
     FontWeight weight = FontWeight.w400,
-    Color color = Colors.black,
-    double height = 1.0,
+    Color? color,
   }) {
     return GoogleFonts.poppins(
       fontSize: size,
       fontWeight: weight,
-      color: color,
-      height: height,
+      color: color ?? darkText,
     );
   }
 
-  // =========================================================
-  // HEADER
-  // Existing Page 7 header design preserved
-  // =========================================================
-
-  Widget _header(BuildContext context) {
-    return SizedBox(
-      height: 70,
+  Widget _buildHeader() {
+    return Container(
+      height: 72,
       width: double.infinity,
+      color: Colors.black,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          // BACK BUTTON
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () {
-              Navigator.pop(context);
-            },
+            onTap: () => Navigator.pop(context),
             child: const SizedBox(
-              width: 55,
-              height: 60,
+              width: 28,
+              height: 50,
               child: Icon(
                 Icons.arrow_back,
                 color: Colors.white,
-                size: 27,
+                size: 22,
               ),
             ),
           ),
-
-          const SizedBox(width: 2),
-
-          // TITLE
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Strength Masterclass',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _poppins(
-                size: 19,
-                weight: FontWeight.w600,
+              style: GoogleFonts.poppins(
                 color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
-
-          // DYNAMIC NOTIFICATION
           const AppNotificationButton(
             color: Colors.white,
-            iconSize: 29,
+            iconSize: 24,
           ),
-
-          const SizedBox(width: 15),
         ],
       ),
     );
   }
 
-  // =========================================================
-  // VIDEO
-  // =========================================================
-
   Widget _videoSection() {
+    final controller = _videoController;
+
     return Container(
       width: double.infinity,
       height: 230,
       decoration: BoxDecoration(
         color: Colors.black,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
-      child: FutureBuilder<void>(
-        future: _initializeVideoFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(
-                color: Colors.white,
-              ),
-            );
-          }
-
-          if (snapshot.hasError) {
-            return Center(
-              child: Text(
-                'Video could not be loaded',
-                style: _poppins(
-                  size: 13,
-                  color: Colors.white,
-                ),
-              ),
-            );
-          }
-
-          if (_controller == null ||
-              !_controller!.value.isInitialized) {
-            return Center(
-              child: Text(
-                'Video not available',
-                style: _poppins(
-                  size: 13,
-                  color: Colors.white,
-                ),
-              ),
-            );
-          }
-
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              // VIDEO
-              FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width:
-                  _controller!.value.size.width,
-                  height:
-                  _controller!.value.size.height,
-                  child: VideoPlayer(
-                    _controller!,
-                  ),
-                ),
-              ),
-
-              // CENTER PLAY
-              Center(
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      if (_controller!.value.isPlaying) {
-                        _controller!.pause();
-                      } else {
-                        _controller!.play();
-                      }
-                    });
-                  },
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color:
-                      Colors.white.withOpacity(0.78),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      _controller!.value.isPlaying
-                          ? Icons.pause
-                          : Icons.play_arrow,
-                      color: blue,
-                      size: 38,
-                    ),
-                  ),
-                ),
-              ),
-
-              // =================================================
-              // PROGRESS BAR
-              // DRAGGING ENABLED
-              // =================================================
-
-              Positioned(
-                left: 13,
-                right: 13,
-                bottom: 34,
-                child: VideoProgressIndicator(
-                  _controller!,
-                  allowScrubbing: true,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 3,
-                  ),
-                  colors: const VideoProgressColors(
-                    playedColor: Color(0xFF13D4D8),
-                    bufferedColor: Colors.white54,
-                    backgroundColor: Colors.white24,
-                  ),
-                ),
-              ),
-
-              // CURRENT TIME
-              Positioned(
-                left: 14,
-                bottom: 8,
-                child:
-                ValueListenableBuilder<
-                    VideoPlayerValue
-                >(
-                  valueListenable: _controller!,
-                  builder: (
-                      context,
-                      value,
-                      child,
-                      ) {
-                    return Text(
-                      _formatDuration(
-                        value.position,
-                      ),
-                      style: _poppins(
-                        size: 11,
-                        color: Colors.white,
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              // TOTAL TIME
-              Positioned(
-                right: 14,
-                bottom: 8,
-                child:
-                ValueListenableBuilder<
-                    VideoPlayerValue
-                >(
-                  valueListenable: _controller!,
-                  builder: (
-                      context,
-                      value,
-                      child,
-                      ) {
-                    return Text(
-                      _formatDuration(
-                        value.duration,
-                      ),
-                      style: _poppins(
-                        size: 11,
-                        color: Colors.white,
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  // =========================================================
-  // VIDEO TIME
-  // =========================================================
-
-  String _formatDuration(Duration duration) {
-    final int minutes = duration.inMinutes;
-    final int seconds =
-        duration.inSeconds % 60;
-
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
-
-  // =========================================================
-  // TAB
-  // =========================================================
-
-  Widget _tab(
-      String title,
-      int index,
-      ) {
-    final bool selected =
-        selectedTab == index;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        setState(() {
-          selectedTab = index;
-        });
-      },
-      child: Container(
-        height: 43,
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected
-                  ? blue
-                  : const Color(0xFFD8D8D8),
-              width: selected ? 2.5 : 1,
-            ),
-          ),
-        ),
+      child: controller != null && controller.value.isInitialized
+          ? Stack(
         alignment: Alignment.center,
-        child: Text(
-          title,
-          style: _poppins(
-            size: 15,
-            weight: selected
-                ? FontWeight.w600
-                : FontWeight.w400,
-            color: selected
-                ? Colors.black
-                : Colors.grey.shade600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // =========================================================
-  // OVERVIEW
-  // =========================================================
-
-  Widget _overview(
-      String description,
-      ) {
-    return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Lesson Description',
-          style: _poppins(
-            size: 16,
-            weight: FontWeight.w700,
-          ),
-        ),
-
-        const SizedBox(height: 12),
-
-        Text(
-          description,
-          maxLines: 4,
-          overflow: TextOverflow.ellipsis,
-          style: _poppins(
-            size: 14,
-            weight: FontWeight.w400,
-            color: Colors.grey.shade600,
-            height: 1.55,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // =========================================================
-  // RESOURCES
-  // =========================================================
-
-  Widget _resources(
-      Map<String, dynamic> lesson,
-      ) {
-    final dynamic resources =
-    lesson['resources'];
-
-    if (resources is List &&
-        resources.isNotEmpty) {
-      return Column(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
         children: [
-          Text(
-            'Resources',
-            style: _poppins(
-              size: 16,
-              weight: FontWeight.w700,
+          AspectRatio(
+            aspectRatio: controller.value.aspectRatio,
+            child: VideoPlayer(controller),
+          ),
+          IconButton(
+            iconSize: 55,
+            color: Colors.white,
+            onPressed: () {
+              setState(() {
+                if (controller.value.isPlaying) {
+                  controller.pause();
+                } else {
+                  controller.play();
+                }
+              });
+            },
+            icon: Icon(
+              controller.value.isPlaying
+                  ? Icons.pause_circle_filled
+                  : Icons.play_circle_fill,
             ),
           ),
-
-          const SizedBox(height: 10),
-
-          ...resources.take(3).map(
-                (resource) {
-              String title;
-
-              if (resource is Map) {
-                title =
-                    resource['title']
-                        ?.toString() ??
-                        'Resource';
-              } else {
-                title = resource.toString();
-              }
-
-              return Container(
-                height: 42,
-                margin:
-                const EdgeInsets.only(
-                  bottom: 8,
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 10,
+            child: Column(
+              children: [
+                VideoProgressIndicator(
+                  controller,
+                  allowScrubbing: true,
+                  colors: VideoProgressColors(
+                    playedColor: blue,
+                    bufferedColor: Colors.white54,
+                    backgroundColor: Colors.white30,
+                  ),
                 ),
-                padding:
-                const EdgeInsets.symmetric(
-                  horizontal: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                  BorderRadius.circular(10),
-                ),
-                child: Row(
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
                   children: [
-                    const Icon(
-                      Icons.description_outlined,
-                      color: blue,
-                      size: 20,
+                    Text(
+                      _formatDuration(
+                        controller.value.position,
+                      ),
+                      style: _poppins(
+                        size: 10,
+                        color: Colors.white,
+                      ),
                     ),
-
-                    const SizedBox(width: 10),
-
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow:
-                        TextOverflow.ellipsis,
-                        style: _poppins(
-                          size: 13,
-                          weight:
-                          FontWeight.w500,
-                        ),
+                    Text(
+                      _formatDuration(
+                        controller.value.duration,
+                      ),
+                      style: _poppins(
+                        size: 10,
+                        color: Colors.white,
                       ),
                     ),
                   ],
                 ),
-              );
-            },
+              ],
+            ),
           ),
         ],
-      );
+      )
+          : const Center(
+        child: CircularProgressIndicator(
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int value) =>
+        value.toString().padLeft(2, '0');
+
+    final minutes = twoDigits(
+      duration.inMinutes.remainder(60),
+    );
+
+    final seconds = twoDigits(
+      duration.inSeconds.remainder(60),
+    );
+
+    if (duration.inHours > 0) {
+      return '${twoDigits(duration.inHours)}:$minutes:$seconds';
     }
 
-    return Text(
-      'No resources available for this lesson.',
-      style: _poppins(
-        size: 14,
-        color: Colors.grey.shade600,
-      ),
-    );
+    return '$minutes:$seconds';
   }
 
-  // =========================================================
-  // NOTES
-  // =========================================================
+  Widget _tab(String title, int index) {
+    final selected = _selectedTab == index;
 
-  Widget _notes(
-      Map<String, dynamic> lesson,
-      ) {
-    final String notes =
-        lesson['notes']?.toString() ??
-            'No notes available for this lesson.';
-
-    return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Notes',
-          style: _poppins(
-            size: 16,
-            weight: FontWeight.w700,
-          ),
-        ),
-
-        const SizedBox(height: 10),
-
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(15),
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedTab = index),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius:
-            BorderRadius.circular(12),
+            border: Border(
+              bottom: BorderSide(
+                color: selected ? blue : Colors.transparent,
+                width: 2,
+              ),
+            ),
           ),
           child: Text(
-            notes,
-            maxLines: 5,
-            overflow: TextOverflow.ellipsis,
+            title,
+            textAlign: TextAlign.center,
             style: _poppins(
-              size: 14,
-              color: Colors.grey.shade600,
-              height: 1.5,
+              size: 13,
+              weight: selected
+                  ? FontWeight.w600
+                  : FontWeight.w400,
+              color: selected ? blue : greyText,
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 
-  // =========================================================
-  // NAVIGATION BUTTONS
-  // =========================================================
-
-  Widget _navigationButtons(
-      BuildContext context,
-      int safeIndex,
-      ) {
-    final bool hasPrevious =
-        safeIndex > 0;
-
-    final bool hasNext =
-        safeIndex < _lessons.length - 1;
-
-    // =======================================================
-    // IMPORTANT:
-    // NEXT IS ALLOWED ONLY AFTER CURRENT LESSON COMPLETION
-    // =======================================================
-
-    final bool canGoNext =
-        hasNext && _lessonCompleted;
-
-    return Row(
+  Widget _overview() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // =====================================================
-        // PREVIOUS LESSON
-        // =====================================================
-
-        Expanded(
-          child: SizedBox(
-            height: 48,
-            child: OutlinedButton(
-              onPressed: hasPrevious
-                  ? () {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        Page7(
-                          lessonIndex:
-                          safeIndex - 1,
-                          lessons: _lessons,
-                        ),
-                  ),
-                );
-              }
-                  : null,
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.zero,
-                side: BorderSide(
-                  color: hasPrevious
-                      ? blue
-                      : Colors.grey.shade400,
-                  width: 1.8,
-                ),
-                shape:
-                RoundedRectangleBorder(
-                  borderRadius:
-                  BorderRadius.circular(25),
-                ),
-              ),
-              child: Text(
-                'Previous Lesson',
-                style: _poppins(
-                  size: 14,
-                  weight:
-                  FontWeight.w600,
-                  color: hasPrevious
-                      ? blue
-                      : Colors.grey,
-                ),
-              ),
-            ),
+        Text(
+          _lessonTitle,
+          style: _poppins(
+            size: 17,
+            weight: FontWeight.w600,
           ),
         ),
-
-        const SizedBox(width: 12),
-
-        // =====================================================
-        // NEXT LESSON
-        // =====================================================
-
-        Expanded(
-          child: SizedBox(
-            height: 48,
-            child: ElevatedButton(
-              onPressed: canGoNext
-                  ? () {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        Page7(
-                          lessonIndex:
-                          safeIndex + 1,
-                          lessons: _lessons,
-                        ),
-                  ),
-                );
-              }
-                  : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: blue,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor:
-                Colors.grey.shade400,
-                elevation: 0,
-                padding: EdgeInsets.zero,
-                shape:
-                RoundedRectangleBorder(
-                  borderRadius:
-                  BorderRadius.circular(25),
-                ),
-              ),
-              child: Text(
-                'Next Lesson',
-                style: _poppins(
-                  size: 14,
-                  weight:
-                  FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
+        const SizedBox(height: 10),
+        Text(
+          _lessonDescription.isNotEmpty
+              ? _lessonDescription
+              : 'Continue learning this lesson and complete the video.',
+          style: _poppins(size: 13, color: greyText),
         ),
-      ],
-    );
-  }
-
-  // =========================================================
-  // MAIN FIXED CONTENT
-  // =========================================================
-
-  Widget _fixedContent(
-      BuildContext context,
-      int safeIndex,
-      Map<String, dynamic> lesson,
-      ) {
-    final String lessonTitle =
-        lesson['title']?.toString() ??
-            'Lesson';
-
-    final String description =
-        lesson['description']?.toString() ??
-            '';
-
-    final int lessonNumber =
-        safeIndex + 1;
-
-    return Container(
-      width: 390,
-      height: 760,
-      decoration: const BoxDecoration(
-        color: background,
-        borderRadius:
-        BorderRadius.vertical(
-          top: Radius.circular(30),
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(
-        17,
-        26,
-        17,
-        18,
-      ),
-      child: Column(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
-        children: [
-          // VIDEO
-          _videoSection(),
-
-          const SizedBox(height: 18),
-
-          // LESSON NUMBER
-          Text(
-            'LESSON $lessonNumber OF ${_lessons.length}',
-            style: _poppins(
-              size: 12,
-              weight: FontWeight.w600,
-              color: Colors.grey.shade600,
-              height: 1,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          // TITLE
-          Text(
-            lessonTitle,
-            maxLines: 1,
-            overflow:
-            TextOverflow.ellipsis,
-            style: _poppins(
-              size: 23,
-              weight: FontWeight.w700,
-              color: blue,
-              height: 1.15,
-            ),
-          ),
-
-          const SizedBox(height: 19),
-
-          // TABS
+        const SizedBox(height: 15),
+        if (_lessonCompleted)
           Row(
             children: [
-              Expanded(
-                child: _tab(
-                  'Overview',
-                  0,
-                ),
+              Icon(
+                Icons.check_circle,
+                color: green,
+                size: 18,
               ),
-              Expanded(
-                child: _tab(
-                  'Resources',
-                  1,
-                ),
-              ),
-              Expanded(
-                child: _tab(
-                  'Notes',
-                  2,
+              const SizedBox(width: 7),
+              Text(
+                'Lesson Completed',
+                style: _poppins(
+                  size: 12,
+                  weight: FontWeight.w600,
+                  color: green,
                 ),
               ),
             ],
           ),
+      ],
+    );
+  }
 
-          const SizedBox(height: 18),
+  Widget _resources() {
+    return Text(
+      'Learning resources will be available here.',
+      style: _poppins(size: 13, color: greyText),
+    );
+  }
 
-          // TAB CONTENT
+  Widget _notes() {
+    return Text(
+      'Your lesson notes will appear here.',
+      style: _poppins(size: 13, color: greyText),
+    );
+  }
+
+  bool _isLastLessonOfModule(int index) {
+    if (index < 0 || index >= _lessons.length) {
+      return false;
+    }
+
+    if (index == _lessons.length - 1) {
+      return true;
+    }
+
+    final current = _lessons[index];
+    final next = _lessons[index + 1];
+
+    if (current is! Map || next is! Map) return false;
+
+    final currentId = current['id']?.toString() ?? '';
+    final nextId = next['id']?.toString() ?? '';
+
+    final currentModule = currentId.split('.').first;
+    final nextModule = nextId.split('.').first;
+
+    return currentModule != nextModule;
+  }
+
+  Widget _navigationButtons(int safeIndex) {
+    final bool hasPrevious = safeIndex > 0;
+    final bool lastLesson = _isLastLessonOfModule(safeIndex);
+
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      child: Row(
+        children: [
           Expanded(
-            child: ClipRect(
-              child: selectedTab == 0
-                  ? _overview(
-                description,
-              )
-                  : selectedTab == 1
-                  ? _resources(
-                lesson,
-              )
-                  : _notes(
-                lesson,
+            child: SizedBox(
+              height: 48,
+              child: OutlinedButton(
+                onPressed: hasPrevious
+                    ? () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => Page7(
+                        lessonIndex: safeIndex - 1,
+                        lessons: _lessons,
+                      ),
+                    ),
+                  );
+                }
+                    : null,
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  side: BorderSide(
+                    color: hasPrevious
+                        ? blue
+                        : Colors.grey.shade400,
+                    width: 1.8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                ),
+                child: Text(
+                  'Previous Lesson',
+                  style: _poppins(
+                    size: 13,
+                    weight: FontWeight.w600,
+                    color: hasPrevious ? blue : Colors.grey,
+                  ),
+                ),
               ),
             ),
           ),
-
-          const SizedBox(height: 8),
-
-          // BUTTONS
-          _navigationButtons(
-            context,
-            safeIndex,
+          const SizedBox(width: 12),
+          Expanded(
+            child: SizedBox(
+              height: 48,
+              child: ElevatedButton(
+                onPressed: _lessonCompleted
+                    ? () {
+                  if (lastLesson) {
+                    Navigator.pop(context);
+                  } else {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => Page7(
+                          lessonIndex: safeIndex + 1,
+                          lessons: _lessons,
+                        ),
+                      ),
+                    );
+                  }
+                }
+                    : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: blue,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: Colors.grey.shade400,
+                  elevation: 0,
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                ),
+                child: Text(
+                  lastLesson ? 'Complete Module' : 'Next Lesson',
+                  style: _poppins(
+                    size: 13,
+                    weight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  // =========================================================
-  // BUILD
-  // =========================================================
+  Widget _lessonContent() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _videoSection(),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              _tab('Overview', 0),
+              _tab('Resources', 1),
+              _tab('Notes', 2),
+            ],
+          ),
+          const SizedBox(height: 18),
+          if (_selectedTab == 0) _overview(),
+          if (_selectedTab == 1) _resources(),
+          if (_selectedTab == 2) _notes(),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (_lessons.isEmpty) {
+    if (_isLoading) {
       return Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Center(
-            child: Text(
-              'No lessons found',
-              style: _poppins(
-                size: 17,
-                color: Colors.white,
+        backgroundColor: lightBlue,
+        body: Column(
+          children: [
+            _buildHeader(),
+            const Expanded(
+              child: Center(
+                child: CircularProgressIndicator(),
               ),
             ),
-          ),
+          ],
+        ),
+      );
+    }
+
+    if (_lessons.isEmpty) {
+      return Scaffold(
+        backgroundColor: lightBlue,
+        body: Column(
+          children: [
+            _buildHeader(),
+            const Expanded(
+              child: Center(
+                child: Text('No lessons available'),
+              ),
+            ),
+          ],
         ),
       );
     }
 
     final int safeIndex =
-    widget.lessonIndex.clamp(
-      0,
-      _lessons.length - 1,
-    );
-
-    final Map<String, dynamic> lesson =
-    _lessons[safeIndex];
+    widget.lessonIndex.clamp(0, _lessons.length - 1);
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: lightBlue,
       body: SafeArea(
         child: Column(
           children: [
-            // =================================================
-            // EXISTING PAGE 7 HEADER
-            // =================================================
-
-            _header(context),
-
-            // =================================================
-            // NO SCROLL
-            // =================================================
-
+            _buildHeader(),
             Expanded(
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.contain,
-                  alignment:
-                  Alignment.topCenter,
-                  child: _fixedContent(
-                    context,
-                    safeIndex,
-                    lesson,
-                  ),
-                ),
+              child: Container(
+                color: Colors.white,
+                child: _lessonContent(),
               ),
             ),
+            _navigationButtons(safeIndex),
           ],
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _videoController?.removeListener(_videoListener);
+    _videoController?.dispose();
+    super.dispose();
   }
 }

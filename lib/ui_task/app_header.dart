@@ -1,14 +1,16 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'ui_loader.dart';
-import 'page8.dart';
 
 class AppHeader extends StatefulWidget
     implements PreferredSizeWidget {
   final String title;
   final bool showBackButton;
   final bool showProfileButton;
+  final bool showNotificationButton;
   final VoidCallback? onBack;
 
   final Color backgroundColor;
@@ -22,11 +24,12 @@ class AppHeader extends StatefulWidget
     required this.title,
     this.showBackButton = true,
     this.showProfileButton = false,
+    this.showNotificationButton = true,
     this.onBack,
     this.backgroundColor = Colors.black,
     this.titleColor = Colors.white,
     this.notificationColor = Colors.white,
-    this.height = 70,
+    this.height = 72,
     this.titleSize = 19,
   });
 
@@ -38,34 +41,21 @@ class AppHeader extends StatefulWidget
 }
 
 class _AppHeaderState extends State<AppHeader> {
-  // ============================================================
-  // BACK
-  // ============================================================
-
   void _goBack() {
     if (widget.onBack != null) {
       widget.onBack!();
     } else {
-      Navigator.pop(context);
+      Navigator.of(context).maybePop();
     }
   }
-
-  // ============================================================
-  // PROFILE MENU
-  // ============================================================
 
   void _showProfileMenu() {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) {
+      builder: (sheetContext) {
         return Container(
-          padding: const EdgeInsets.fromLTRB(
-            20,
-            18,
-            20,
-            25,
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 25),
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(
@@ -75,10 +65,6 @@ class _AppHeaderState extends State<AppHeader> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // ==================================================
-              // TOP HANDLE
-              // ==================================================
-
               Container(
                 width: 42,
                 height: 4,
@@ -87,13 +73,7 @@ class _AppHeaderState extends State<AppHeader> {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // ==================================================
-              // ACCOUNT
-              // ==================================================
-
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -105,109 +85,37 @@ class _AppHeaderState extends State<AppHeader> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 15),
-
-              // ==================================================
-              // LOGIN / SIGN UP
-              // ==================================================
-
               _profileMenuItem(
                 icon: Icons.login_outlined,
                 title: 'Login / Sign Up',
                 onTap: () {
-                  Navigator.pop(context);
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      backgroundColor: Colors.black,
-                      behavior: SnackBarBehavior.floating,
-                      duration: const Duration(seconds: 2),
-                      content: Text(
-                        'Login / Sign Up',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  );
+                  Navigator.pop(sheetContext);
+                  _showMessage('Login / Sign Up');
                 },
               ),
-
-              // ==================================================
-              // PROFILE
-              // ==================================================
-
               _profileMenuItem(
                 icon: Icons.person_outline,
                 title: 'Profile',
                 onTap: () {
-                  Navigator.pop(context);
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      backgroundColor: Colors.black,
-                      behavior: SnackBarBehavior.floating,
-                      duration: const Duration(seconds: 2),
-                      content: Text(
-                        'Profile',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  );
+                  Navigator.pop(sheetContext);
+                  _showMessage('Profile');
                 },
               ),
-
-              // ==================================================
-              // ACCOUNT DETAILS
-              // ==================================================
-
               _profileMenuItem(
                 icon: Icons.account_circle_outlined,
                 title: 'Account Details',
                 onTap: () {
-                  Navigator.pop(context);
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      backgroundColor: Colors.black,
-                      behavior: SnackBarBehavior.floating,
-                      duration: const Duration(seconds: 2),
-                      content: Text(
-                        'Account Details',
-                        style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  );
+                  Navigator.pop(sheetContext);
+                  _showMessage('Account Details');
                 },
               ),
-
-              // ==================================================
-              // COURSE SYLLABUS -> PAGE 8
-              // ==================================================
-
               _profileMenuItem(
                 icon: Icons.menu_book_outlined,
                 title: 'Course Syllabus',
                 onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const Page8(),
-                    ),
-                  );
+                  Navigator.pop(sheetContext);
+                  _showMessage('Course Syllabus');
                 },
               ),
             ],
@@ -217,9 +125,23 @@ class _AppHeaderState extends State<AppHeader> {
     );
   }
 
-  // ============================================================
-  // PROFILE MENU ITEM
-  // ============================================================
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: Colors.black,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+        content: Text(
+          message,
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _profileMenuItem({
     required IconData icon,
@@ -232,12 +154,8 @@ class _AppHeaderState extends State<AppHeader> {
       child: Container(
         width: double.infinity,
         height: 54,
-        margin: const EdgeInsets.only(
-          bottom: 7,
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-        ),
+        margin: const EdgeInsets.only(bottom: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: const Color(0xFFF7F9FB),
           borderRadius: BorderRadius.circular(14),
@@ -257,9 +175,7 @@ class _AppHeaderState extends State<AppHeader> {
                 size: 20,
               ),
             ),
-
             const SizedBox(width: 12),
-
             Expanded(
               child: Text(
                 title,
@@ -270,7 +186,6 @@ class _AppHeaderState extends State<AppHeader> {
                 ),
               ),
             ),
-
             const Icon(
               Icons.chevron_right,
               color: Color(0xFF777777),
@@ -282,132 +197,70 @@ class _AppHeaderState extends State<AppHeader> {
     );
   }
 
-  // ============================================================
-  // HEADER
-  // ============================================================
-
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       height: widget.height,
       color: widget.backgroundColor,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 15,
-        ),
-        child: Row(
-          children: [
-            // ==================================================
-            // PAGE 5 PROFILE HEADER
-            // ==================================================
-
-            if (widget.showProfileButton) ...[
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _showProfileMenu,
-                child: SizedBox(
-                  width: 90,
-                  height: 68,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.10),
-                              blurRadius: 3,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.person_outline,
-                          color: Color(0xFF222222),
-                          size: 21,
-                        ),
-                      ),
-
-                      const SizedBox(height: 1),
-
-                      Text(
-                        widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
-                          fontSize: widget.titleSize,
-                          fontWeight: FontWeight.w600,
-                          color: widget.titleColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const Spacer(),
-            ]
-
-            // ==================================================
-            // OTHER PAGES -> BACK ARROW
-            // ==================================================
-
-            else ...[
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _goBack,
-                child: SizedBox(
-                  width: 42,
-                  height: 60,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        children: [
+          if (widget.showBackButton) ...[
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _goBack,
+              child: SizedBox(
+                width: 24,
+                height: widget.height,
+                child: Center(
                   child: Icon(
                     Icons.arrow_back,
                     color: widget.titleColor,
-                    size: 27,
+                    size: 21,
                   ),
                 ),
               ),
+            ),
+            const SizedBox(width: 12),
+          ],
 
-              const SizedBox(width: 5),
+          Expanded(
+            child: Text(
+              widget.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                fontSize: widget.titleSize,
+                fontWeight: FontWeight.w600,
+                color: widget.titleColor,
+              ),
+            ),
+          ),
 
-              Expanded(
-                child: Text(
-                  widget.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontSize: widget.titleSize,
-                    fontWeight: FontWeight.w600,
-                    color: widget.titleColor,
-                  ),
+          if (widget.showProfileButton)
+            GestureDetector(
+              onTap: _showProfileMenu,
+              child: const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: Icon(
+                  Icons.person_outline,
+                  color: Colors.white,
+                  size: 24,
                 ),
               ),
-            ],
+            ),
 
-            // ==================================================
-            // NOTIFICATION
-            // ==================================================
-
+          if (widget.showNotificationButton)
             AppNotificationButton(
               color: widget.notificationColor,
               iconSize: 29,
             ),
-
-            const SizedBox(width: 5),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
-
-// ============================================================
-// NOTIFICATION BUTTON
-// ============================================================
 
 class AppNotificationButton extends StatefulWidget {
   final Color color;
@@ -434,29 +287,18 @@ class _AppNotificationButtonState
     _loadNotifications();
   }
 
-  // ============================================================
-  // LOAD NOTIFICATIONS
-  // ============================================================
-
   Future<void> _loadNotifications() async {
     try {
       final Map<String, dynamic> data = await loadUiData();
-
       final dynamic rawNotifications = data['notifications'];
 
       if (!mounted) return;
 
-      if (rawNotifications is List) {
-        setState(() {
-          notifications = List<dynamic>.from(
-            rawNotifications,
-          );
-        });
-      } else {
-        setState(() {
-          notifications = [];
-        });
-      }
+      setState(() {
+        notifications = rawNotifications is List
+            ? List<dynamic>.from(rawNotifications)
+            : [];
+      });
     } catch (_) {
       if (!mounted) return;
 
@@ -466,16 +308,8 @@ class _AppNotificationButtonState
     }
   }
 
-  // ============================================================
-  // SHOW NOTIFICATION
-  // ============================================================
-
   void _showNotificationPopup() {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-
-    // ----------------------------------------------------------
-    // NO NOTIFICATIONS
-    // ----------------------------------------------------------
 
     if (notifications.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -488,18 +322,12 @@ class _AppNotificationButtonState
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 13,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ),
       );
-
       return;
     }
-
-    // ----------------------------------------------------------
-    // NOTIFICATIONS
-    // ----------------------------------------------------------
 
     for (final dynamic item in notifications) {
       String title = '';
@@ -507,11 +335,9 @@ class _AppNotificationButtonState
 
       if (item is Map) {
         title = item['title']?.toString() ?? '';
-
-        message =
-            item['message']?.toString() ??
-                item['text']?.toString() ??
-                '';
+        message = item['message']?.toString() ??
+            item['text']?.toString() ??
+            '';
 
         if (message.isEmpty) {
           message = title;
@@ -535,7 +361,6 @@ class _AppNotificationButtonState
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 13,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -543,15 +368,11 @@ class _AppNotificationButtonState
     }
   }
 
-  // ============================================================
-  // BUILD NOTIFICATION
-  // ============================================================
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 42,
-      height: 50,
+      width: 36,
+      height: 40,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _showNotificationPopup,
@@ -559,22 +380,30 @@ class _AppNotificationButtonState
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
-            Icon(
-              Icons.notifications_none_outlined,
-              color: widget.color,
-              size: widget.iconSize,
+            SvgPicture.asset(
+              'assets/images/notification_bell.svg',
+              width: widget.iconSize,
+              height: widget.iconSize,
+              fit: BoxFit.contain,
+              colorFilter: ColorFilter.mode(
+                widget.color,
+                BlendMode.srcIn,
+              ),
+              placeholderBuilder: (context) => Icon(
+                Icons.notifications_none_outlined,
+                color: widget.color,
+                size: widget.iconSize,
+              ),
             ),
-
-            // RED DOT
             if (notifications.isNotEmpty)
               Positioned(
-                top: 8,
-                right: 6,
+                top: 5,
+                right: 2,
                 child: Container(
                   width: 8,
                   height: 8,
                   decoration: const BoxDecoration(
-                    color: Colors.red,
+                    color: Color(0xFF14C8C7),
                     shape: BoxShape.circle,
                   ),
                 ),

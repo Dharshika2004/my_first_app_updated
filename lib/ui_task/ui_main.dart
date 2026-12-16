@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'ui_task/page5.dart';
+import 'page6.dart';
 
 void main() {
   runApp(const MyApp());
@@ -10,9 +10,9 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: page5(),
+      home: Page6(),
     );
   }
 }

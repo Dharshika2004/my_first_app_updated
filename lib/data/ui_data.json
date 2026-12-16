@@ -2,7 +2,6 @@
   "page4": {
     "title": "Previous Page"
   },
-
   "page5": {
     "title": "Fitness",
     "courseCount": "5 Courses",
@@ -40,14 +39,12 @@
       }
     ]
   },
-
   "page6": {
     "courseName": "Strength & Conditioning Course",
     "cost": "5,999",
     "duration": "6 Months",
     "courseImage": "assets/images/strength_conditioning.png",
     "promo": "PROMODEAL60 Applied",
-
     "billingBreakdown": [
       {
         "label": "Original Subtotal",
@@ -70,7 +67,6 @@
         "value": "$129.99"
       }
     ],
-
     "paymentMethods": [
       {
         "name": "UPI (Google Pay, PhonePe)",
@@ -92,12 +88,10 @@
       }
     ]
   },
-
   "page7": {
     "title": "Strength Masterclass",
     "courseTitle": "Strength & Conditioning",
     "videoUrl": "https://thsolutions.in/Fitness.mp4",
-
     "lessons": [
       {
         "id": "1.1",
@@ -178,7 +172,6 @@
         "videoUrl": "https://thsolutions.in/Fitness.mp4"
       }
     ],
-
     "previousButton": "Previous Lesson",
     "nextButton": "Next Lesson"
   },
@@ -188,14 +181,12 @@
     "progressTitle": "Course Progress",
     "progressPercent": "65% Complete",
     "progressValue": 0.65,
-    "lessonsFinished": "8 of 12 lessons finished",
-
+    "lessonsFinished": "8 of 13 lessons finished",
     "modules": [
       {
         "id": 1,
         "title": "Module 1: Layout Rules",
         "totalLessons": 3,
-
         "lessons": [
           {
             "id": "1.1",
@@ -218,14 +209,16 @@
             "description": "Learn how to apply layout rules when creating structured interface designs.",
             "videoUrl": "https://thsolutions.in/Fitness.mp4"
           }
-        ]
+        ],
+        "quiz": {
+          "title": "Module 1 Assessment Quiz",
+          "questions": 10
+        }
       },
-
       {
         "id": 2,
         "title": "Module 2: Visual Hierarchy",
         "totalLessons": 4,
-
         "lessons": [
           {
             "id": "2.1",
@@ -256,18 +249,15 @@
             "videoUrl": "https://thsolutions.in/Fitness.mp4"
           }
         ],
-
         "quiz": {
           "title": "Module 2 Assessment Quiz",
           "questions": 10
         }
       },
-
       {
         "id": 3,
         "title": "Module 3: Grid Alignments",
         "totalLessons": 3,
-
         "lessons": [
           {
             "id": "3.1",
@@ -290,14 +280,16 @@
             "description": "Learn advanced ways to use grids for structured and consistent interface layouts.",
             "videoUrl": "https://thsolutions.in/Fitness.mp4"
           }
-        ]
+        ],
+        "quiz": {
+          "title": "Module 3 Assessment Quiz",
+          "questions": 10
+        }
       },
-
       {
         "id": 4,
         "title": "Module 4: Responsive Formats",
         "totalLessons": 3,
-
         "lessons": [
           {
             "id": "4.1",
@@ -320,7 +312,11 @@
             "description": "Learn how responsive components adapt their layout and structure across screen sizes.",
             "videoUrl": "https://thsolutions.in/Fitness.mp4"
           }
-        ]
+        ],
+        "quiz": {
+          "title": "Final Quiz",
+          "questions": 30
+        }
       }
     ]
   },
@@ -334,12 +330,10 @@
     "buttonText": "Go to Module 2",
     "dismissText": "Dismiss"
   },
-
   "page10": {
     "title": "Quiz",
     "quizTitle": "UI/UX Basics",
     "nextButton": "Next Question",
-
     "questions": [
       {
         "question": "What does UI stand for in design?",
@@ -443,65 +437,434 @@
       }
     ]
   },
-
   "page11": {
     "title": "Quiz",
     "attemptsText": "You have 2 attempts remaining",
     "secondaryBtnText": "Review Answers",
     "tertiaryBtnText": "Back to Module",
-
     "fail": {
       "heading": "Quiz Not Passed",
       "subheading": "You did not meet the minimum criteria",
       "primaryBtnText": "Retake Quiz"
     },
-
     "pass": {
       "heading": "Quiz Passed!",
       "subheading": "Congratulations, you have passed the quiz",
       "primaryBtnText": "Next Module"
     }
   },
-
   "page12": {
     "title": "Quiz",
     "warningText": "Locked Exam Mode — Do not switch apps",
     "proctorText": "PROCTOR ACTIVE",
     "timerText": "45:00",
     "footerWarningText": "Leaving this screen immediately forfeits your attempt.",
+    "submitBtnText": "Submit Exam"
+  },
+  "splash": {
+    "backgroundColor": "#004097",
+    "logo": "assets/images/unschool_logo.svg.svg",
+    "durationSeconds": 3
+  },
+  "onboarding1": {
+    "backgroundColor": "#004097",
+    "image": "assets/images/onboarding_learn.png",
+    "title": "Learn from industry experts",
+    "description": "Master fitness, nutrition and sports science with courses built by working professionals.",
+    "nextButton": "Next",
+    "skipButton": "Skip"
+  },
+  "onboarding2": {
+    "backgroundColor": "#5147C8",
+    "image": "assets/images/onboarding_practice.png",
+    "title": "Learn at your own pace",
+    "description": "Watch lessons, read guides and test yourself with quizzes, wherever you are.",
+    "nextButton": "Next",
+    "skipButton": "Skip"
+  },
+  "onboarding3": {
+    "backgroundColor": "#14C8C7",
+    "image": "assets/images/onboarding_certify.png",
+    "title": "Earn verified certificates",
+    "description": "Pass the final exam to get a certificate employers can verify with a QR code.",
+    "getStartedButton": "Get Started",
+    "accountButton": "I already have an account"
+  },
+  "welcome": {
+    "logo": "assets/images/welcome_header_logo.svg",
+    "title": "Welcome Back",
+    "description": "Log in with your mobile number to continue",
+    "countryCode": "+91",
+    "codeLabel": "Code",
+    "mobileLabel": "Mobile Number",
+    "mobilePlaceholder": "Mobile Number",
+    "sendOtpButton": "Send OTP",
+    "orText": "OR",
+    "googleButton": "Continue with Google",
+    "appleButton": "Continue with Apple",
+    "termsText": "By continuing, you agree to our ",
+    "termsLink": "Terms of Service",
+    "andText": " and ",
+    "privacyLink": "Privacy Policy.",
+    "invalidMobileMessage": "Please enter a valid 10-digit mobile number"
+  },
+  "verifyOtp": {
+    "title": "Verify OTP",
+    "heading": "Enter OTP",
+    "description": "We sent a 6-digit code to {mobileNumber}",
+    "otpLength": 6,
+    "countdownSeconds": 28,
+    "resendTimerText": "Resend OTP in {time}",
+    "resendButton": "Resend OTP",
+    "verifyButton": "Verify",
+    "invalidOtpMessage": "Invalid OTP. Please check and try again.",
+    "incompleteOtpMessage": "Please enter the 6-digit OTP",
+    "notReceivedText": "Didn’t receive the code?",
+    "trySmsButton": "Try SMS",
+    "tryWhatsappButton": "Try WhatsApp",
+    "resendMessage": "OTP resend requested",
+    "smsMessage": "SMS OTP option will be connected later",
+    "whatsappMessage": "WhatsApp OTP option will be connected later"
+  },
+  "createProfile": {
+    "backgroundColor": "#F4F8FB",
+    "primaryColor": "#18181B",
+    "secondaryColor": "#71717A",
+    "borderColor": "#D4D4D8",
+    "progressColor": "#004097",
+    "trackColor": "#E4E4E7",
+    "photoBackground": "#D8E9FF",
+    "stepText": "STEP 1 OF 2",
+    "photoText": "Add a photo",
+    "fullNameLabel": "Full Name",
+    "fullNameHint": "Guru Siddharth",
+    "emailLabel": "Email",
+    "emailHint": "guru@example.com",
+    "dobLabel": "Date of Birth",
+    "dobHint": "12/04/1998",
+    "continueButton": "Continue"
+  },
+  "chooseInterests": {
+    "stepText": "STEP 2 OF 2",
+    "title": "What do you want to learn?",
+    "description": "Pick at least one so we can recommend the right courses.",
+    "interests": [
+      "Fitness",
+      "Nutrition",
+      "Sports",
+      "Skill",
+      "Yoga",
+      "Strength Training",
+      "Personal Training",
+      "Physiotherapy",
+      "Sports Nutrition"
+    ],
+    "selectedInterests": [
+      "Fitness",
+      "Nutrition",
+      "Yoga"
+    ],
+    "buttonText": "Get Started",
+    "backgroundColor": "#F4F8FB",
+    "primaryColor": "#18181B",
+    "bodyColor": "#52525B",
+    "secondaryColor": "#71717A",
+    "brandColor": "#004097",
+    "borderColor": "#D4D4D8"
+  },
+  "payWithUpi": {
+    "backgroundColor": "#F4F8FB",
+    "cardBackground": "#FFFFFF",
+    "labelColor": "#71717A",
+    "primaryColor": "#18181B",
+    "brandColor": "#004097",
+    "borderColor": "#004097",
+    "secondaryColor": "#71717A",
+    "amountLabel": "Amount to Pay",
+    "amount": "₹4,999",
+    "upiLabel": "UPI ID",
+    "upiId": "guru@okbank",
+    "helperText": "A payment request will be sent to your UPI app.",
+    "securityText": "Your payment is secure and encrypted",
+    "payButton": "Pay ₹4,999"
+  },
+  "creditOrDebitCard": {
+    "title": "Credit or Debit Card",
+    "cardNumberLabel": "Card Number",
+    "cardNumberHint": "4111 1111 1111 1111",
+    "nameLabel": "Name on Card",
+    "nameHint": "Guru Siddharth",
+    "expiryLabel": "Expiry",
+    "expiryHint": "08 / 29",
+    "cvvLabel": "CVV",
+    "cvvHint": "•••",
+    "saveCardTitle": "Save this card",
+    "saveCardHelper": "Securely stored for faster checkout",
+    "payButton": "Pay ₹4,999"
+  },
+  "finalExamIntro": {
+    "heading": "Before you begin",
+    "questionValue": "30",
+    "questionLabel": "Questions",
+    "durationValue": "45 min",
+    "durationLabel": "Duration",
+    "passMarkValue": "60%",
+    "passMarkLabel": "Pass Mark",
+    "rulesTitle": "Exam Rules",
+    "rule1": "The app stays locked until you submit.",
+    "rule2": "Leaving this screen forfeits your attempt.",
+    "rule3": "The exam submits itself when time runs out.",
+    "rule4": "You have 3 attempts in total.",
+    "startButton": "Start Exam"
+  },
+  "lockedExam": {
+    "title": "Exam",
+    "warningText": "Locked Exam Mode — Do not switch apps",
+    "proctorText": "PROCTOR ACTIVE",
+    "durationSeconds": 2700,
+    "timerText": "45:00",
+    "footerWarningText": "Leaving this screen immediately forfeits your attempt.",
     "submitBtnText": "Submit Exam",
-
+    "submitTitle": "Submit your exam?",
+    "submitDescription": "You answered {answered} of {total} questions. You can’t change your answers after submitting.",
+    "keepReviewing": "Keep Reviewing",
+    "timeUpTitle": "Time is up!",
+    "timeUpDescription": "Your exam time has ended.",
+    "retryButton": "Retake Exam",
+    "backResultsButton": "Back to Results",
+    "passMark": 18,
     "questions": [
       {
-        "question": "When creating structural layouts, what is the primary purpose of introducing consistent column grid lanes?",
+        "question": "What is the primary purpose of progressive overload in a training program?",
         "options": [
-          "To ensure absolute alignment on varied screens",
-          "To limit creative artistic assets",
-          "To optimize asset compressions",
-          "To avoid responsive layout formats"
+          "To keep the body adapting by gradually raising the training stimulus",
+          "To avoid all physical activity",
+          "To reduce training consistency",
+          "To exercise without a plan"
         ],
         "correctAnswer": 0
       },
       {
-        "question": "Which visual principle helps establish direct hierarchy in mobile interfaces?",
+        "question": "Which nutrient is the body's primary source of energy during exercise?",
+        "options": ["Vitamins", "Carbohydrates", "Minerals", "Water"],
+        "correctAnswer": 1
+      },
+      {
+        "question": "What is the main purpose of a warm-up?",
         "options": [
-          "Typography Scale & Weight",
-          "Random Background Gradients",
-          "Excessive Padding Styles",
-          "Unbounded Container Heights"
+          "To cause fatigue",
+          "To replace the workout",
+          "To prepare the body for exercise",
+          "To reduce mobility"
+        ],
+        "correctAnswer": 2
+      },
+      {
+        "question": "Which muscle group is primarily targeted by squats?",
+        "options": ["Quadriceps and glutes", "Biceps", "Forearms", "Neck"],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What does cardiovascular endurance describe?",
+        "options": [
+          "Muscle size",
+          "Joint flexibility",
+          "Maximum lifting strength",
+          "The ability to sustain aerobic activity"
+        ],
+        "correctAnswer": 3
+      },
+      {
+        "question": "Which is an example of a compound exercise?",
+        "options": ["Bicep curl", "Squat", "Wrist curl", "Leg extension"],
+        "correctAnswer": 1
+      },
+      {
+        "question": "Why is hydration important during exercise?",
+        "options": [
+          "It supports normal body functions and temperature regulation",
+          "It replaces sleep",
+          "It prevents all fatigue",
+          "It increases flexibility instantly"
         ],
         "correctAnswer": 0
       },
       {
-        "question": "What is the primary role of white space (negative space) in design?",
+        "question": "Which training principle involves planned recovery?",
+        "options": ["Overtraining", "Isolation", "Rest and recovery", "Competition"],
+        "correctAnswer": 2
+      },
+      {
+        "question": "What is the purpose of a cool-down?",
         "options": [
-          "To waste screen real estate",
-          "To improve readability and element grouping",
-          "To slow down page loading",
-          "To hide background colors"
+          "To increase workout intensity",
+          "To stop all movement suddenly",
+          "To replace hydration",
+          "To gradually return toward resting state"
+        ],
+        "correctAnswer": 3
+      },
+      {
+        "question": "Which component of fitness relates to the range of motion around a joint?",
+        "options": ["Speed", "Flexibility", "Power", "Balance"],
+        "correctAnswer": 1
+      },
+      {
+        "question": "What does BMI stand for?",
+        "options": [
+          "Body Movement Index",
+          "Basic Muscle Indicator",
+          "Body Mass Index",
+          "Body Motion Intake"
+        ],
+        "correctAnswer": 2
+      },
+      {
+        "question": "Which exercise primarily trains the chest muscles?",
+        "options": ["Push-up", "Calf raise", "Crunch", "Lunge"],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What is a repetition in strength training?",
+        "options": [
+          "A rest period",
+          "A complete performance of an exercise movement",
+          "A weekly training plan",
+          "A warm-up session"
         ],
         "correctAnswer": 1
+      },
+      {
+        "question": "Which training method alternates periods of high and low intensity?",
+        "options": ["Static stretching", "Steady-state training", "Interval training", "Resting"],
+        "correctAnswer": 2
+      },
+      {
+        "question": "Which mineral is important for normal muscle contraction?",
+        "options": ["Calcium", "Iodine", "Fluoride", "Sodium-free salt"],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What is the main role of protein in the body?",
+        "options": [
+          "To replace oxygen",
+          "To provide no energy",
+          "To control body temperature only",
+          "To support growth and tissue repair"
+        ],
+        "correctAnswer": 3
+      },
+      {
+        "question": "Which exercise is commonly used to train the back?",
+        "options": ["Crunch", "Lat pulldown", "Calf raise", "Jumping jack"],
+        "correctAnswer": 1
+      },
+      {
+        "question": "What does RPE commonly measure?",
+        "options": [
+          "Heart size",
+          "Body height",
+          "Perceived exercise effort",
+          "Daily water intake"
+        ],
+        "correctAnswer": 2
+      },
+      {
+        "question": "Which is an example of dynamic stretching?",
+        "options": [
+          "Leg swings",
+          "Holding a stretch without movement",
+          "Sitting still",
+          "Sleeping"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "What is the purpose of a training plan?",
+        "options": [
+          "To avoid progress tracking",
+          "To organize exercise toward specific goals",
+          "To remove recovery",
+          "To train randomly every day"
+        ],
+        "correctAnswer": 1
+      },
+      {
+        "question": "Which body system transports oxygen and nutrients through the blood?",
+        "options": ["Digestive system", "Skeletal system", "Circulatory system", "Nervous system"],
+        "correctAnswer": 2
+      },
+      {
+        "question": "What is muscular endurance?",
+        "options": [
+          "The ability to perform repeated muscle contractions over time",
+          "The ability to run one sprint only",
+          "The size of a muscle",
+          "The range of joint motion"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "Which exercise is a common example of aerobic activity?",
+        "options": ["Single heavy lift", "Static hold", "One push-up", "Cycling"],
+        "correctAnswer": 3
+      },
+      {
+        "question": "Why should exercise technique be maintained?",
+        "options": [
+          "To make exercises harder without reason",
+          "To support effective and safer movement",
+          "To avoid learning",
+          "To skip warm-ups"
+        ],
+        "correctAnswer": 1
+      },
+      {
+        "question": "Which nutrient helps the body absorb certain vitamins?",
+        "options": ["Water", "Protein", "Dietary fat", "Fiber"],
+        "correctAnswer": 2
+      },
+      {
+        "question": "What is a set in strength training?",
+        "options": [
+          "A group of repetitions performed together",
+          "A type of stretching",
+          "A rest day",
+          "A nutrition plan"
+        ],
+        "correctAnswer": 0
+      },
+      {
+        "question": "Which fitness component is most associated with changing direction quickly?",
+        "options": ["Flexibility", "Agility", "Endurance", "Body composition"],
+        "correctAnswer": 1
+      },
+      {
+        "question": "What is the purpose of rest days in a training program?",
+        "options": [
+          "To eliminate all future exercise",
+          "To reduce learning",
+          "To support recovery and adaptation",
+          "To replace meals"
+        ],
+        "correctAnswer": 2
+      },
+      {
+        "question": "Which measurement is commonly used to monitor heart rate?",
+        "options": ["Body temperature", "Height", "Step length", "Beats per minute"],
+        "correctAnswer": 3
+      },
+      {
+        "question": "What should be considered when designing an exercise program?",
+        "options": [
+          "Individual goals, ability, and training experience",
+          "Only the equipment colour",
+          "Only the duration of one exercise",
+          "Ignoring recovery"
+        ],
+        "correctAnswer": 0
       }
     ]
   }
+
 }
