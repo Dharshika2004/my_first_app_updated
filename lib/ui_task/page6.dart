@@ -1,9 +1,12 @@
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'ui_loader.dart';
 import 'page7.dart';
 import 'app_header.dart';
+import 'pay_with_upi.dart';
+import 'credit_or_debit_card.dart';
 
 class Page6 extends StatefulWidget {
   final Map<String, dynamic>? course;
@@ -20,16 +23,17 @@ class Page6 extends StatefulWidget {
 class _Page6State extends State<Page6> {
   static const Color blue = Color(0xFF0752A4);
   static const Color lightBg = Color(0xFFF2F8FC);
+  static const Color brandBlue = Color(0xFF004097);
 
   Map<String, dynamic>? pageData;
   List<Map<String, dynamic>> lessons = [];
 
   bool isLoading = true;
   bool promoApplied = true;
-
-  int selectedPaymentIndex = 0;
-
   bool isTermsAccepted = true;
+
+  // 0 = UPI, 1 = Credit/Debit Card, 2 = Net Banking
+  int selectedPaymentIndex = 0;
 
   late TextEditingController promoController;
 
@@ -55,24 +59,17 @@ class _Page6State extends State<Page6> {
       final Map<String, dynamic> data = await loadUiData();
 
       final Map<String, dynamic> loadedPage6 =
-      Map<String, dynamic>.from(
-        data['page6'] ?? {},
-      );
+      Map<String, dynamic>.from(data['page6'] ?? {});
 
       final Map<String, dynamic> loadedPage7 =
-      Map<String, dynamic>.from(
-        data['page7'] ?? {},
-      );
+      Map<String, dynamic>.from(data['page7'] ?? {});
 
       final List<dynamic> rawLessons =
           loadedPage7['lessons'] as List? ?? [];
 
       final List<Map<String, dynamic>> loadedLessons =
       rawLessons
-          .map(
-            (lesson) =>
-        Map<String, dynamic>.from(lesson),
-      )
+          .map((lesson) => Map<String, dynamic>.from(lesson))
           .toList();
 
       if (!mounted) return;
@@ -96,9 +93,7 @@ class _Page6State extends State<Page6> {
           backgroundColor: Colors.black,
           content: Text(
             'Unable to load checkout data',
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-            ),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
         ),
       );
@@ -106,8 +101,7 @@ class _Page6State extends State<Page6> {
   }
 
   void _applyPromo() {
-    final String code =
-    promoController.text.trim().toUpperCase();
+    final String code = promoController.text.trim().toUpperCase();
 
     if (code == 'PROMODEAL60') {
       setState(() {
@@ -120,12 +114,9 @@ class _Page6State extends State<Page6> {
         SnackBar(
           backgroundColor: Colors.black,
           behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
           content: Text(
             'Valid promo code',
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-            ),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
         ),
       );
@@ -138,12 +129,9 @@ class _Page6State extends State<Page6> {
         SnackBar(
           backgroundColor: Colors.black,
           behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
           content: Text(
             'Invalid promo code',
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-            ),
+            style: GoogleFonts.poppins(color: Colors.white),
           ),
         ),
       );
@@ -151,46 +139,27 @@ class _Page6State extends State<Page6> {
   }
 
   String get courseName {
-    if (widget.course != null) {
-      return widget.course!['name']?.toString() ??
-          widget.course!['title']?.toString() ??
-          pageData?['courseName']?.toString() ??
-          'Strength & Conditioning Course';
-    }
-
-    return pageData?['courseName']?.toString() ??
+    return widget.course?['name']?.toString() ??
+        widget.course?['title']?.toString() ??
+        pageData?['courseName']?.toString() ??
         'Strength & Conditioning Course';
   }
 
   String get courseCost {
-    if (widget.course != null) {
-      return widget.course!['cost']?.toString() ??
-          pageData?['cost']?.toString() ??
-          '5,999';
-    }
-
-    return pageData?['cost']?.toString() ??
+    return widget.course?['cost']?.toString() ??
+        pageData?['cost']?.toString() ??
         '5,999';
   }
 
   String get courseDuration {
-    if (widget.course != null) {
-      return widget.course!['duration']?.toString() ??
-          pageData?['duration']?.toString() ??
-          '6 Months';
-    }
-
-    return pageData?['duration']?.toString() ??
+    return widget.course?['duration']?.toString() ??
+        pageData?['duration']?.toString() ??
         '6 Months';
   }
 
   String get courseImage {
-    if (widget.course != null) {
-      return widget.course!['image']?.toString() ??
-          'assets/images/strength_conditioning.png';
-    }
-
-    return 'assets/images/strength_conditioning.png';
+    return widget.course?['image']?.toString() ??
+        'assets/images/strength_conditioning.png';
   }
 
   Widget _text(
@@ -219,14 +188,12 @@ class _Page6State extends State<Page6> {
     return AppHeader(
       title: 'Checkout',
       showBackButton: true,
-      height: 60,
-      titleSize: 20,
+      height: 72,
+      titleSize: 16,
       titleColor: Colors.white,
       notificationColor: Colors.white,
       backgroundColor: Colors.transparent,
-      onBack: () {
-        Navigator.pop(context);
-      },
+      onBack: () => Navigator.pop(context),
     );
   }
 
@@ -234,19 +201,13 @@ class _Page6State extends State<Page6> {
     return Container(
       height: 116,
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
-        23,
-        17,
-        23,
-        13,
-      ),
+      padding: const EdgeInsets.fromLTRB(23, 17, 23, 13),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(23),
       ),
       child: Column(
-        crossAxisAlignment:
-        CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _text(
             'ORDER SUMMARY',
@@ -268,11 +229,7 @@ class _Page6State extends State<Page6> {
                   child: Image.asset(
                     courseImage,
                     fit: BoxFit.cover,
-                    errorBuilder: (
-                        context,
-                        error,
-                        stackTrace,
-                        ) {
+                    errorBuilder: (context, error, stackTrace) {
                       return Container(
                         color: const Color(0xFFE6EEF5),
                         child: const Icon(
@@ -287,10 +244,8 @@ class _Page6State extends State<Page6> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                    mainAxisAlignment:
-                    MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _text(
                         courseName,
@@ -301,8 +256,7 @@ class _Page6State extends State<Page6> {
                       Row(
                         children: [
                           Column(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _text(
                                 'Cost',
@@ -311,7 +265,7 @@ class _Page6State extends State<Page6> {
                               ),
                               const SizedBox(height: 3),
                               _text(
-                                '\$$courseCost',
+                                '₹$courseCost',
                                 size: 15,
                                 weight: FontWeight.w600,
                                 color: blue,
@@ -320,8 +274,7 @@ class _Page6State extends State<Page6> {
                           ),
                           const SizedBox(width: 27),
                           Column(
-                            crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _text(
                                 'Duration',
@@ -358,24 +311,18 @@ class _Page6State extends State<Page6> {
           Expanded(
             child: Container(
               height: 40,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius:
-                BorderRadius.circular(25),
-                border: Border.all(
-                  color: const Color(0xFFE1E1E1),
-                ),
+                borderRadius: BorderRadius.circular(25),
+                border: Border.all(color: const Color(0xFFE1E1E1)),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: promoController,
-                      textInputAction:
-                      TextInputAction.done,
+                      textInputAction: TextInputAction.done,
                       onChanged: (value) {
                         if (promoApplied) {
                           setState(() {
@@ -383,19 +330,15 @@ class _Page6State extends State<Page6> {
                           });
                         }
                       },
-                      onSubmitted: (_) {
-                        _applyPromo();
-                      },
+                      onSubmitted: (_) => _applyPromo(),
                       style: GoogleFonts.poppins(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
-                      decoration:
-                      const InputDecoration(
+                      decoration: const InputDecoration(
                         border: InputBorder.none,
                         isDense: true,
-                        contentPadding:
-                        EdgeInsets.zero,
+                        contentPadding: EdgeInsets.zero,
                         hintText: 'Enter promo code',
                       ),
                     ),
@@ -412,15 +355,13 @@ class _Page6State extends State<Page6> {
           ),
           const SizedBox(width: 9),
           GestureDetector(
-            behavior: HitTestBehavior.opaque,
             onTap: _applyPromo,
             child: Container(
               width: 112,
               height: 40,
               decoration: BoxDecoration(
                 color: blue,
-                borderRadius:
-                BorderRadius.circular(25),
+                borderRadius: BorderRadius.circular(25),
               ),
               alignment: Alignment.center,
               child: _text(
@@ -440,26 +381,11 @@ class _Page6State extends State<Page6> {
     final List<dynamic> items =
         pageData?['billingBreakdown'] as List? ??
             [
-              {
-                'label': 'Course Price',
-                'value': '\$129.99',
-              },
-              {
-                'label': 'PROMODEAL60',
-                'value': '-\$20',
-              },
-              {
-                'label': 'Discount',
-                'value': '-\$60',
-              },
-              {
-                'label': 'Special Offer',
-                'value': '-\$10',
-              },
-              {
-                'label': 'GST',
-                'value': '\$129.99',
-              },
+              {'label': 'Original Subtotal', 'value': '₹10,999'},
+              {'label': 'Course Discount', 'value': '-₹5,000'},
+              {'label': 'Promo Code Discount', 'value': '-₹600'},
+              {'label': 'Wallet Credit Applied', 'value': '-₹400'},
+              {'label': 'GST (18%, included)', 'value': '₹763'},
             ];
 
     return Container(
@@ -467,18 +393,12 @@ class _Page6State extends State<Page6> {
       height: 226,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(23),
+        borderRadius: BorderRadius.circular(23),
       ),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              23,
-              17,
-              23,
-              10,
-            ),
+            padding: const EdgeInsets.fromLTRB(23, 17, 23, 10),
             child: Align(
               alignment: Alignment.centerLeft,
               child: _text(
@@ -491,59 +411,39 @@ class _Page6State extends State<Page6> {
           ),
           Expanded(
             child: Padding(
-              padding:
-              const EdgeInsets.symmetric(
-                horizontal: 23,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 23),
               child: Column(
-                mainAxisAlignment:
-                MainAxisAlignment.spaceEvenly,
-                children: items.map(
-                      (item) {
-                    final Map<String, dynamic>
-                    billing =
-                    Map<String, dynamic>.from(
-                      item,
-                    );
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: items.map((item) {
+                  final Map<String, dynamic> billing =
+                  Map<String, dynamic>.from(item);
 
-                    return Row(
-                      children: [
-                        Expanded(
-                          child: _text(
-                            billing['label']
-                                ?.toString() ??
-                                '',
-                            size: 12,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                        _text(
-                          _dollarValue(
-                            billing['value']
-                                ?.toString() ??
-                                '',
-                          ),
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: _text(
+                          billing['label']?.toString() ?? '',
                           size: 12,
                           color: Colors.grey.shade600,
                         ),
-                      ],
-                    );
-                  },
-                ).toList(),
+                      ),
+                      _text(
+                        billing['value']?.toString() ?? '',
+                        size: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ],
+                  );
+                }).toList(),
               ),
             ),
           ),
           Container(
             height: 47,
-            padding:
-            const EdgeInsets.symmetric(
-              horizontal: 23,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 23),
             decoration: const BoxDecoration(
               border: Border(
-                top: BorderSide(
-                  color: Color(0xFFE0E0E0),
-                ),
+                top: BorderSide(color: Color(0xFFE0E0E0)),
               ),
             ),
             child: Row(
@@ -556,7 +456,7 @@ class _Page6State extends State<Page6> {
                   ),
                 ),
                 _text(
-                  '\$129.99',
+                  '₹4,999',
                   size: 14,
                   weight: FontWeight.w700,
                 ),
@@ -568,27 +468,20 @@ class _Page6State extends State<Page6> {
     );
   }
 
-  String _dollarValue(String value) {
-    if (value.isEmpty) {
-      return value;
-    }
-
-    if (value.contains('\$')) {
-      return value;
-    }
-
-    if (value.contains('₹')) {
-      return value.replaceAll(
-        '₹',
-        '\$',
-      );
-    }
-
-    if (value.startsWith('-')) {
-      return '-\$${value.substring(1)}';
-    }
-
-    return '\$$value';
+  Widget _safeImage(
+      String path, {
+        required double width,
+        required double height,
+      }) {
+    return Image.asset(
+      path,
+      width: width,
+      height: height,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        return SizedBox(width: width, height: height);
+      },
+    );
   }
 
   Widget _upiLogo() {
@@ -617,11 +510,10 @@ class _Page6State extends State<Page6> {
   }
 
   Widget _mastercardLogo() {
-    return Image.asset(
+    return _safeImage(
       'assets/images/ma.png',
       width: 34,
       height: 23,
-      fit: BoxFit.contain,
     );
   }
 
@@ -641,30 +533,25 @@ class _Page6State extends State<Page6> {
     );
   }
 
-  Widget _safeImage(
-      String path, {
-        required double width,
-        required double height,
-      }) {
-    return Image.asset(
-      path,
-      width: width,
-      height: height,
-      fit: BoxFit.contain,
-      errorBuilder: (
-          context,
-          error,
-          stackTrace,
-          ) {
-        debugPrint(
-          'IMAGE ERROR [$path]: $error',
-        );
+  // UPI page navigation
+  void _openUpiScreen() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PayWithUpiScreen(
+          amount: '4,999',
+        ),
+      ),
+    );
+  }
 
-        return SizedBox(
-          width: width,
-          height: height,
-        );
-      },
+  // Credit/Debit Card page navigation
+  void _openCardScreen() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const CreditOrDebitCardScreen(),
+      ),
     );
   }
 
@@ -673,8 +560,7 @@ class _Page6State extends State<Page6> {
     required String title,
     required Widget logo,
   }) {
-    final bool selected =
-        selectedPaymentIndex == index;
+    final bool selected = selectedPaymentIndex == index;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -682,26 +568,23 @@ class _Page6State extends State<Page6> {
         setState(() {
           selectedPaymentIndex = index;
         });
+
+        if (index == 0) {
+          _openUpiScreen();
+        } else if (index == 1) {
+          _openCardScreen();
+        }
       },
       child: AnimatedContainer(
-        duration:
-        const Duration(milliseconds: 180),
+        duration: const Duration(milliseconds: 180),
         height: 50,
         width: double.infinity,
-        padding:
-        const EdgeInsets.symmetric(
-          horizontal: 22,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 22),
         decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFFEAF4FF)
-              : Colors.white,
-          borderRadius:
-          BorderRadius.circular(25),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(25),
           border: Border.all(
-            color: selected
-                ? blue
-                : const Color(0xFFE7E7E7),
+            color: selected ? blue : const Color(0xFFE7E7E7),
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -716,6 +599,14 @@ class _Page6State extends State<Page6> {
               ),
             ),
             logo,
+            if (index == 1) ...[
+              const SizedBox(width: 8),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 14,
+                color: selected ? blue : Colors.grey,
+              ),
+            ],
           ],
         ),
       ),
@@ -724,8 +615,7 @@ class _Page6State extends State<Page6> {
 
   Widget _paymentSection() {
     return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _text(
           'Select Payment Method',
@@ -736,18 +626,15 @@ class _Page6State extends State<Page6> {
         const SizedBox(height: 11),
         _paymentCard(
           index: 0,
-          title:
-          'UPI (Google Pay, PhonePe)',
+          title: 'UPI (Google Pay, PhonePe)',
           logo: _upiLogo(),
         ),
         const SizedBox(height: 9),
         _paymentCard(
           index: 1,
-          title:
-          'Credit or Debit Card',
+          title: 'Credit or Debit Card',
           logo: Row(
-            mainAxisSize:
-            MainAxisSize.min,
+            mainAxisSize: MainAxisSize.min,
             children: [
               _mastercardLogo(),
               const SizedBox(width: 5),
@@ -761,10 +648,7 @@ class _Page6State extends State<Page6> {
         _paymentCard(
           index: 2,
           title: 'Net Banking',
-          logo: const SizedBox(
-            width: 1,
-            height: 1,
-          ),
+          logo: const SizedBox(width: 1, height: 1),
         ),
       ],
     );
@@ -774,15 +658,11 @@ class _Page6State extends State<Page6> {
     return SizedBox(
       height: 43,
       child: Row(
-        crossAxisAlignment:
-        CrossAxisAlignment.center,
         children: [
           GestureDetector(
-            behavior: HitTestBehavior.opaque,
             onTap: () {
               setState(() {
-                isTermsAccepted =
-                !isTermsAccepted;
+                isTermsAccepted = !isTermsAccepted;
               });
             },
             child: Container(
@@ -824,62 +704,175 @@ class _Page6State extends State<Page6> {
     );
   }
 
+  // Insufficient Balance Popup
+  void _showInsufficientBalancePopup() {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 25, 22, 22),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFF1E8),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.account_balance_wallet_outlined,
+                    color: Color(0xFFE58A36),
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(height: 15),
+                Text(
+                  'Insufficient Balance',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF202124),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Your wallet balance (₹200) is not enough for this purchase (₹4,999).',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: const Color(0xFF70757A),
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 15),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF5EB),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'You need ₹4,799 more',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFFE58A36),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Add Money - closes popup only
+                SizedBox(
+                  width: double.infinity,
+                  height: 43,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: blue,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                    ),
+                    child: Text(
+                      'Add Money',
+                      style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 9),
+
+                // Pay with Other Method - closes popup only
+                SizedBox(
+                  width: double.infinity,
+                  height: 43,
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: blue,
+                      side: const BorderSide(color: blue),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                    ),
+                    child: Text(
+                      'Pay with Other Method',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 5),
+
+                // Cancel - closes popup only
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: Text(
+                    'Cancel',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // Pay Now -> Insufficient Balance Popup
+  void _payNow() {
+    if (!isTermsAccepted) return;
+
+    _showInsufficientBalancePopup();
+  }
+
   Widget _payButton() {
     return SizedBox(
       width: double.infinity,
       height: 40,
       child: ElevatedButton(
-        // ============================================================
-        // NAVIGATION ONLY
-        // PAGE 6 -> PAGE 7
-        // ============================================================
-        onPressed: isTermsAccepted
-            ? () {
-          if (lessons.isEmpty) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(
-              SnackBar(
-                backgroundColor:
-                Colors.black,
-                content: Text(
-                  'Lessons are not available',
-                  style:
-                  GoogleFonts.poppins(
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            );
-
-            return;
-          }
-
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) =>
-                  Page7(
-                    lessonIndex: 0,
-                    lessons: lessons,
-                  ),
-            ),
-          );
-        }
-            : null,
+        onPressed: isTermsAccepted ? _payNow : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: blue,
-          disabledBackgroundColor:
-          const Color(0xFFBFC8D1),
-          disabledForegroundColor:
-          Colors.white,
-          foregroundColor:
-          Colors.white,
+          disabledBackgroundColor: const Color(0xFFBFC8D1),
+          foregroundColor: Colors.white,
           elevation: 0,
           padding: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
-            borderRadius:
-            BorderRadius.circular(25),
+            borderRadius: BorderRadius.circular(25),
           ),
         ),
         child: _text(
@@ -892,6 +885,8 @@ class _Page6State extends State<Page6> {
     );
   }
 
+  // Scrollable checkout content
+  // Terms and Pay Now are intentionally NOT inside this section.
   Widget _checkoutBody() {
     return Container(
       width: double.infinity,
@@ -901,39 +896,22 @@ class _Page6State extends State<Page6> {
           top: Radius.circular(34),
         ),
       ),
-      child: LayoutBuilder(
-        builder: (
-            BuildContext context,
-            BoxConstraints constraints,
-            ) {
-          return SingleChildScrollView(
-            physics:
-            const NeverScrollableScrollPhysics(),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                10,
-                12,
-                10,
-                10,
-              ),
-              child: Column(
-                children: [
-                  _orderSummary(),
-                  const SizedBox(height: 10),
-                  _promoSection(),
-                  const SizedBox(height: 10),
-                  _billingSection(),
-                  const SizedBox(height: 10),
-                  _paymentSection(),
-                  const SizedBox(height: 8),
-                  _terms(),
-                  const SizedBox(height: 8),
-                  _payButton(),
-                ],
-              ),
-            ),
-          );
-        },
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+          child: Column(
+            children: [
+              _orderSummary(),
+              const SizedBox(height: 10),
+              _promoSection(),
+              const SizedBox(height: 10),
+              _billingSection(),
+              const SizedBox(height: 10),
+              _paymentSection(),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -963,6 +941,23 @@ class _Page6State extends State<Page6> {
               child: _checkoutBody(),
             ),
           ],
+        ),
+      ),
+
+      // Fixed bottom section: Terms above Pay Now
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          color: lightBg,
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _terms(),
+              const SizedBox(height: 8),
+              _payButton(),
+            ],
+          ),
         ),
       ),
     );

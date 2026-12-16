@@ -1,110 +1,253 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ui_loader.dart';
 import 'page7.dart';
 import 'page9.dart';
 import 'page10.dart';
 import 'app_header.dart';
+import 'final_exam_intro.dart';
 
 class Page8 extends StatefulWidget {
   const Page8({super.key});
+
+  static final Set<int> completedQuizModules = <int>{};
+  static const String _quizStorageKey = 'completed_quiz_modules';
+
+  static Future<void> loadCompletedQuizzes() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(_quizStorageKey) ?? [];
+
+    completedQuizModules
+      ..clear()
+      ..addAll(
+        saved.map((value) => int.tryParse(value)).whereType<int>(),
+      );
+  }
+
+  static Future<void> markQuizCompleted(int moduleNumber) async {
+    completedQuizModules.add(moduleNumber);
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _quizStorageKey,
+      completedQuizModules.map((id) => id.toString()).toList(),
+    );
+  }
 
   @override
   State<Page8> createState() => _Page8State();
 }
 
 class _Page8State extends State<Page8> {
-// --------------------------------------------------
-// COLORS
-// --------------------------------------------------
-
   static const Color blue = Color(0xFF0B4F9C);
   static const Color lightBlue = Color(0xFFF3F8FB);
-  static const Color currentBlue = Color(0xFFF0F8FF);
-
+  static const Color green = Color(0xFF36B98B);
+  static const Color lockedGrey = Color(0xFFB8BDC2);
   static const Color darkText = Color(0xFF17191C);
   static const Color greyText = Color(0xFF70757A);
 
-  static const Color green = Color(0xFF36B98B);
-  static const Color lockedGrey = Color(0xFFB8BDC2);
+  int expandedModule = 1;
 
-  static const Color borderGrey = Color(0xFFD9DDE0);
+  List<Map<String, dynamic>> moduleData = [];
+  List<Map<String, dynamic>> allLessons = [];
 
-// 0 = nothing expanded
-// 1 = Module 1 expanded
-// 2 = Module 2 expanded
-  int expandedModule = 2;
+  Set<String> get completedLessons => Page7.completedLessonIds;
 
-// --------------------------------------------------
-// BUILD
-// --------------------------------------------------
+  Future<Map<String, dynamic>>? _pageLoadFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageLoadFuture = _loadPageData();
+  }
+
+  Future<Map<String, dynamic>> _loadPageData() async {
+    await Page7.loadCompletedLessons();
+    await Page8.loadCompletedQuizzes();
+    return loadUiData();
+  }
+
+  Future<void> _refreshProgress() async {
+    await Page7.loadCompletedLessons();
+    await Page8.loadCompletedQuizzes();
+
+    if (mounted) setState(() {});
+  }
+
+  int _toInt(dynamic value) {
+    if (value is int) return value;
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  String _cleanModuleTitle(String title, int moduleId) {
+    final prefix = 'Module $moduleId: ';
+
+    if (title.startsWith(prefix)) {
+      return title.substring(prefix.length);
+    }
+
+    return title;
+  }
+
+  bool _areAllModuleLessonsCompleted(List<dynamic> lessons) {
+    if (lessons.isEmpty) return false;
+
+    return lessons.every((lesson) {
+      if (lesson is! Map) return false;
+
+      final id = lesson['id']?.toString() ?? '';
+
+      return id.isNotEmpty && completedLessons.contains(id);
+    });
+  }
+
+  bool _isModuleUnlocked(int moduleId) {
+    if (moduleData.isEmpty) return false;
+
+    for (final module in moduleData) {
+      final currentId = _toInt(module['id']);
+
+      if (currentId == moduleId) {
+        return true;
+      }
+
+      final lessons = module['lessons'] is List
+          ? List<dynamic>.from(module['lessons'])
+          : <dynamic>[];
+
+      final lessonsCompleted =
+      _areAllModuleLessonsCompleted(lessons);
+
+      final quizCompleted =
+      Page8.completedQuizModules.contains(currentId);
+
+      if (!lessonsCompleted || !quizCompleted) {
+        return false;
+      }
+    }
+
+    return false;
+  }
+
+  bool _arePreviousLessonsCompleted(
+      int moduleId,
+      int lessonIndex,
+      ) {
+    final moduleIndex = moduleData.indexWhere(
+          (module) => _toInt(module['id']) == moduleId,
+    );
+
+    if (moduleIndex == -1) return false;
+
+    final lessons = moduleData[moduleIndex]['lessons'];
+
+    if (lessons is! List) return false;
+
+    if (lessonIndex < 0 || lessonIndex >= lessons.length) {
+      return false;
+    }
+
+    for (int i = 0; i < lessonIndex; i++) {
+      final lesson = lessons[i];
+
+      if (lesson is! Map) return false;
+
+      final id = lesson['id']?.toString() ?? '';
+
+      if (!completedLessons.contains(id)) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  int _getGlobalLessonIndex(int moduleId, int lessonIndex) {
+    int globalIndex = 0;
+
+    for (final module in moduleData) {
+      final currentId = _toInt(module['id']);
+
+      if (currentId == moduleId) {
+        return globalIndex + lessonIndex;
+      }
+
+      final lessons = module['lessons'];
+
+      if (lessons is List) {
+        globalIndex += lessons.length;
+      }
+    }
+
+    return globalIndex;
+  }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Map<String, dynamic>>(
-      future: loadUiData(),
+      future: _pageLoadFuture ??= _loadPageData(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             backgroundColor: Colors.black,
             body: Center(
-              child: CircularProgressIndicator(
-                color: blue,
-              ),
+              child: CircularProgressIndicator(color: blue),
             ),
           );
         }
 
         if (snapshot.hasError) {
-          return Scaffold(
-            backgroundColor: Colors.black,
-            body: Center(
-              child: Text(
-                'Error: ${snapshot.error}',
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          );
+          return _errorScreen('Error: ${snapshot.error}');
         }
 
-        final Map<String, dynamic> data =
-            snapshot.data ?? {};
-
-        final dynamic rawPage8 = data['page8'];
+        final data = snapshot.data ?? {};
+        final rawPage8 = data['page8'];
 
         if (rawPage8 is! Map) {
-          return _errorScreen(
-            'Page 8 data not found',
-          );
+          return _errorScreen('Page 8 data not found');
         }
 
-        final Map<String, dynamic> page8 =
-        Map<String, dynamic>.from(rawPage8);
+        final page8 = Map<String, dynamic>.from(rawPage8);
+        final title = page8['title']?.toString() ?? 'Course Syllabus';
 
-        final String title =
-            page8['title']?.toString() ??
-                'Course Syllabus';
+        final modules = page8['modules'] is List
+            ? List<dynamic>.from(page8['modules'])
+            : <dynamic>[];
 
-        final int progress =
-        _getProgress(page8);
+        moduleData = modules
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
 
-        final int completedLessons =
-        _getCompletedLessons(page8);
+        allLessons = [];
 
-        final int totalLessons =
-        _getTotalLessons(page8);
+        for (final module in moduleData) {
+          final lessons = module['lessons'];
 
-        final List<dynamic> modules =
-        page8['modules'] is List
-            ? List<dynamic>.from(
-          page8['modules'],
-        )
-            : [];
+          if (lessons is List) {
+            for (final lesson in lessons) {
+              if (lesson is Map) {
+                allLessons.add(
+                  Map<String, dynamic>.from(lesson),
+                );
+              }
+            }
+          }
+        }
+
+        final totalLessons = allLessons.length;
+
+        final completedCount = allLessons.where((lesson) {
+          final id = lesson['id']?.toString() ?? '';
+          return completedLessons.contains(id);
+        }).length;
+
+        final progress = totalLessons == 0
+            ? 0
+            : ((completedCount / totalLessons) * 100).round();
 
         return Scaffold(
           backgroundColor: Colors.black,
@@ -112,7 +255,6 @@ class _Page8State extends State<Page8> {
             child: Column(
               children: [
                 _buildHeader(title),
-
                 Expanded(
                   child: Container(
                     width: double.infinity,
@@ -123,66 +265,29 @@ class _Page8State extends State<Page8> {
                         topRight: Radius.circular(30),
                       ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        21,
-                        16,
-                        21,
-                        12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
-                        children: [
-                          _buildProgressCard(
-                            progress: progress,
-                            completedLessons:
-                            completedLessons,
-                            totalLessons:
-                            totalLessons,
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+                    child: Column(
+                      children: [
+                        _buildProgressCard(
+                          progress: progress,
+                          completed: completedCount,
+                          total: totalLessons,
+                        ),
+                        const SizedBox(height: 16),
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: moduleData.length,
+                            itemBuilder: (context, index) {
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: 10,
+                                ),
+                                child: _buildModule(moduleData[index]),
+                              );
+                            },
                           ),
-
-                          const SizedBox(
-                            height: 14,
-                          ),
-
-                          Expanded(
-                            child: Column(
-                              children: List.generate(
-                                modules.length,
-                                    (index) {
-                                  final dynamic rawModule =
-                                  modules[index];
-
-                                  if (rawModule is! Map) {
-                                    return const SizedBox();
-                                  }
-
-                                  final Map<String, dynamic>
-                                  module =
-                                  Map<String, dynamic>.from(
-                                    rawModule,
-                                  );
-
-                                  final bool last =
-                                      index ==
-                                          modules.length - 1;
-
-                                  return Padding(
-                                    padding:
-                                    EdgeInsets.only(
-                                      bottom:
-                                      last ? 0 : 8,
-                                    ),
-                                    child:
-                                    _buildModule(module),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -193,10 +298,6 @@ class _Page8State extends State<Page8> {
       },
     );
   }
-
-// --------------------------------------------------
-// ERROR
-// --------------------------------------------------
 
   Widget _errorScreen(String message) {
     return Scaffold(
@@ -213,153 +314,329 @@ class _Page8State extends State<Page8> {
     );
   }
 
-// --------------------------------------------------
-// HEADER
-// --------------------------------------------------
-
   Widget _buildHeader(String title) {
-    return SizedBox(
-      height: 64,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-        ),
-        child: Row(
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                Navigator.pop(context);
-              },
-              child: const SizedBox(
-                width: 28,
-                height: 50,
-                child: Icon(
-                  Icons.arrow_back_ios_new,
-                  color: Colors.white,
-                  size: 21,
-                ),
+    return Container(
+      height: 72,
+      width: double.infinity,
+      color: Colors.black,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.pop(context),
+            child: const SizedBox(
+              width: 28,
+              height: 50,
+              child: Icon(
+                Icons.arrow_back,
+                color: Colors.white,
+                size: 22,
               ),
             ),
-
-            const SizedBox(width: 18),
-
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  color: Colors.white,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
-
-            const AppNotificationButton(
-              color: Colors.white,
-              iconSize: 29,
-            ),
-          ],
-        ),
+          ),
+          const AppNotificationButton(
+            color: Colors.white,
+            iconSize: 24,
+          ),
+        ],
       ),
     );
   }
 
-// --------------------------------------------------
-// COURSE PROGRESS
-// --------------------------------------------------
-
   Widget _buildProgressCard({
     required int progress,
-    required int completedLessons,
-    required int totalLessons,
+    required int completed,
+    required int total,
   }) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        width: 500,
-        constraints: const BoxConstraints(
-          maxWidth: 500,
-        ),
-        padding: const EdgeInsets.fromLTRB(
-          24,
-          18,
-          24,
-          18,
-        ),
-        decoration: BoxDecoration(
-          color: lightBlue,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Column(
-          crossAxisAlignment:
-          CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Course Progress',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      height: 1.0,
-                      fontWeight: FontWeight.w600,
-                      color: darkText,
-                    ),
-                  ),
-                ),
-                Text(
-                  '$progress% Complete',
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Course Progress',
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    height: 1.0,
                     fontWeight: FontWeight.w600,
-                    color: blue,
+                    color: darkText,
                   ),
                 ),
-              ],
+              ),
+              Text(
+                '$progress% Complete',
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: blue,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: LinearProgressIndicator(
+              value: progress / 100,
+              minHeight: 12,
+              backgroundColor: const Color(0xFFE9EEF2),
+              valueColor:
+              const AlwaysStoppedAnimation<Color>(blue),
             ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '$completed of $total lessons finished',
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              color: greyText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-            const SizedBox(height: 12),
+  Widget _buildModule(Map<String, dynamic> module) {
+    final moduleId = _toInt(module['id']);
+    final rawTitle = module['title']?.toString() ?? '';
+    final title = _cleanModuleTitle(rawTitle, moduleId);
 
-            ClipRRect(
-              borderRadius:
-              BorderRadius.circular(20),
-              child: SizedBox(
-                width: double.infinity,
-                height: 14,
-                child: Stack(
+    final lessons = module['lessons'] is List
+        ? List<dynamic>.from(module['lessons'])
+        : <dynamic>[];
+
+    final expanded = expandedModule == moduleId;
+
+    final moduleCompleted =
+    _areAllModuleLessonsCompleted(lessons);
+
+    final moduleUnlocked = _isModuleUnlocked(moduleId);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: moduleUnlocked
+            ? Colors.white
+            : const Color(0xFFF7F8F9),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: expanded ? blue : const Color(0xFFE0E4E7),
+          width: expanded ? 2 : 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () {
+              if (!moduleUnlocked) {
+                _showModuleLocked(moduleId);
+                return;
+              }
+
+              setState(() {
+                expandedModule = expanded ? 0 : moduleId;
+              });
+            },
+            child: SizedBox(
+              height: 68,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Row(
                   children: [
-                    Container(
-                      width: double.infinity,
-                      height: 14,
-                      color: Colors.white,
+                    Icon(
+                      moduleCompleted
+                          ? Icons.check_circle_outline
+                          : moduleUnlocked
+                          ? Icons.menu_book_outlined
+                          : Icons.lock_outline,
+                      color: moduleCompleted
+                          ? green
+                          : moduleUnlocked
+                          ? blue
+                          : lockedGrey,
+                      size: 27,
                     ),
-
-                    FractionallySizedBox(
-                      widthFactor:
-                      progress / 100,
-                      child: Container(
-                        height: 14,
-                        color: blue,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Module $moduleId: $title',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                          color: moduleUnlocked
+                              ? darkText
+                              : lockedGrey,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+                    ),
+                    Icon(
+                      expanded
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      color: moduleUnlocked ? blue : lockedGrey,
                     ),
                   ],
                 ),
               ),
             ),
+          ),
+          if (expanded && moduleUnlocked) ...[
+            const Divider(height: 1),
+            ...List.generate(lessons.length, (index) {
+              final rawLesson = lessons[index];
 
-            const SizedBox(height: 12),
+              if (rawLesson is! Map) {
+                return const SizedBox();
+              }
 
+              return _buildLessonRow(
+                Map<String, dynamic>.from(rawLesson),
+                moduleId,
+                index,
+              );
+            }),
+            _buildQuizRow(
+              module['quiz'] is Map
+                  ? Map<String, dynamic>.from(module['quiz'])
+                  : {
+                'title': moduleId == 4
+                    ? 'Final Quiz'
+                    : 'Module $moduleId Assessment Quiz',
+                'questions': moduleId == 4 ? 30 : 10,
+              },
+              moduleId,
+              moduleCompleted,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  void _showModuleLocked(int moduleId) {
+    final currentIndex = moduleData.indexWhere(
+          (module) => _toInt(module['id']) == moduleId,
+    );
+
+    if (currentIndex <= 0) return;
+
+    final previousModule = moduleData[currentIndex - 1];
+
+    final previousLessons = previousModule['lessons'] is List
+        ? List<dynamic>.from(previousModule['lessons'])
+        : <dynamic>[];
+
+    final completed = previousLessons.where((lesson) {
+      if (lesson is! Map) return false;
+
+      final id = lesson['id']?.toString() ?? '';
+      return completedLessons.contains(id);
+    }).length;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return Page9(
+          moduleNumber: moduleId,
+          completed: completed,
+          total: previousLessons.length,
+        );
+      },
+    );
+  }
+
+  Widget _buildLessonRow(
+      Map<String, dynamic> lesson,
+      int moduleId,
+      int lessonIndex,
+      ) {
+    final lessonId = lesson['id']?.toString() ?? '';
+    final title = lesson['title']?.toString() ?? '';
+    final time = lesson['time']?.toString() ?? '';
+
+    final completed = completedLessons.contains(lessonId);
+
+    final lessonUnlocked =
+        _isModuleUnlocked(moduleId) &&
+            _arePreviousLessonsCompleted(moduleId, lessonIndex);
+
+    return InkWell(
+      onTap: lessonUnlocked
+          ? () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => Page7(
+              lessonIndex: _getGlobalLessonIndex(
+                moduleId,
+                lessonIndex,
+              ),
+              lessons: allLessons,
+            ),
+          ),
+        ).then((_) async {
+          await _refreshProgress();
+        });
+      }
+          : null,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Row(
+          children: [
+            Icon(
+              completed
+                  ? Icons.check_circle
+                  : lessonUnlocked
+                  ? Icons.play_circle_outline
+                  : Icons.lock_outline,
+              color: completed
+                  ? green
+                  : lessonUnlocked
+                  ? blue
+                  : lockedGrey,
+              size: 23,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                '$lessonId: $title',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  color: lessonUnlocked ? darkText : lockedGrey,
+                ),
+              ),
+            ),
             Text(
-              '$completedLessons of '
-                  '$totalLessons lessons finished',
+              time,
               style: GoogleFonts.poppins(
-                fontSize: 14,
-                height: 1.0,
-                fontWeight: FontWeight.w400,
+                fontSize: 11,
                 color: greyText,
               ),
             ),
@@ -369,833 +646,98 @@ class _Page8State extends State<Page8> {
     );
   }
 
-// --------------------------------------------------
-// MODULE
-// --------------------------------------------------
-
-  Widget _buildModule(
-      Map<String, dynamic> module,
-      ) {
-    final int moduleId =
-    _toInt(module['id'], 0);
-
-    final String rawTitle =
-        module['title']?.toString() ?? '';
-
-    final String moduleTitle =
-    _cleanModuleTitle(
-      rawTitle,
-      moduleId,
-    );
-
-    final int total =
-    _toInt(
-      module['totalLessons'],
-      0,
-    );
-
-    if (moduleId == 1) {
-      return _buildModuleOne(
-        module: module,
-        title: moduleTitle,
-        total: total,
-      );
-    }
-
-    if (moduleId == 2) {
-      return _buildModuleTwo(
-        module: module,
-        title: moduleTitle,
-        total: total,
-      );
-    }
-
-    return _buildLockedModule(
-      moduleId: moduleId,
-      title: moduleTitle,
-    );
-  }
-
-// --------------------------------------------------
-// MODULE 1
-// NO BLACK SPLASH / NO BLINK
-// --------------------------------------------------
-
-  Widget _buildModuleOne({
-    required Map<String, dynamic> module,
-    required String title,
-    required int total,
-  }) {
-    final bool expanded =
-        expandedModule == 1;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color:
-            Colors.black.withOpacity(0.055),
-            blurRadius: 9,
-            offset:
-            const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius:
-        BorderRadius.circular(20),
-        child: Column(
-          children: [
-// HEADER
-            GestureDetector(
-              behavior:
-              HitTestBehavior.opaque,
-              onTap: () {
-                if (!mounted) return;
-
-                setState(() {
-                  expandedModule =
-                  expanded ? 0 : 1;
-                });
-              },
-              child: SizedBox(
-                height: 69,
-                child: Padding(
-                  padding:
-                  const EdgeInsets.symmetric(
-                    horizontal: 25,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons
-                            .check_circle_outline,
-                        color: green,
-                        size: 30,
-                      ),
-
-                      const SizedBox(
-                        width: 14,
-                      ),
-
-                      Expanded(
-                        child: Text(
-                          'Module 1: $title',
-                          maxLines: 1,
-                          overflow:
-                          TextOverflow.ellipsis,
-                          style:
-                          GoogleFonts.poppins(
-                            color: darkText,
-                            fontSize: 16,
-                            fontWeight:
-                            FontWeight.w600,
-                          ),
-                        ),
-                      ),
-
-                      Text(
-                        '$total/$total lessons • Done',
-                        style:
-                        GoogleFonts.poppins(
-                          color: green,
-                          fontSize: 14,
-                          fontWeight:
-                          FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-// LESSONS
-            AnimatedSize(
-              duration:
-              const Duration(
-                milliseconds: 180,
-              ),
-              curve: Curves.easeOut,
-              alignment:
-              Alignment.topCenter,
-              child: expanded
-                  ? _buildLessons(
-                module,
-                1,
-              )
-                  : const SizedBox.shrink(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-// --------------------------------------------------
-// MODULE 2
-// NO BLACK SPLASH / NO BLINK
-// --------------------------------------------------
-
-  Widget _buildModuleTwo({
-    required Map<String, dynamic> module,
-    required String title,
-    required int total,
-  }) {
-    final bool expanded =
-        expandedModule == 2;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(20),
-        border: Border.all(
-          color: blue,
-          width: 2.5,
-        ),
-      ),
-      child: ClipRRect(
-        borderRadius:
-        BorderRadius.circular(18),
-        child: Column(
-          children: [
-// HEADER
-            GestureDetector(
-              behavior:
-              HitTestBehavior.opaque,
-              onTap: () {
-                if (!mounted) return;
-
-                setState(() {
-                  expandedModule =
-                  expanded ? 0 : 2;
-                });
-              },
-              child: SizedBox(
-                height: 68,
-                child: Padding(
-                  padding:
-                  const EdgeInsets.symmetric(
-                    horizontal: 25,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons
-                            .menu_book_outlined,
-                        color: blue,
-                        size: 30,
-                      ),
-
-                      const SizedBox(
-                        width: 14,
-                      ),
-
-                      Expanded(
-                        child: Text(
-                          'Module 2: $title',
-                          maxLines: 1,
-                          overflow:
-                          TextOverflow.ellipsis,
-                          style:
-                          GoogleFonts.poppins(
-                            color: darkText,
-                            fontSize: 16,
-                            fontWeight:
-                            FontWeight.w600,
-                          ),
-                        ),
-                      ),
-
-                      Text(
-                        '2/$total lessons',
-                        style:
-                        GoogleFonts.poppins(
-                          color: blue,
-                          fontSize: 14,
-                          fontWeight:
-                          FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-// LESSONS
-            AnimatedSize(
-              duration:
-              const Duration(
-                milliseconds: 180,
-              ),
-              curve: Curves.easeOut,
-              alignment:
-              Alignment.topCenter,
-              child: expanded
-                  ? _buildLessons(
-                module,
-                2,
-              )
-                  : const SizedBox.shrink(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-// --------------------------------------------------
-// LESSON LIST
-// --------------------------------------------------
-
-  Widget _buildLessons(
-      Map<String, dynamic> module,
-      int moduleId,
-      ) {
-    final List<dynamic> lessons =
-    module['lessons'] is List
-        ? List<dynamic>.from(
-      module['lessons'],
-    )
-        : [];
-
-    final dynamic quiz =
-    module['quiz'];
-
-    return Column(
-      children: [
-        Container(
-          height: 1,
-          color:
-          const Color(0xFFE8E8E8),
-        ),
-
-        ...List.generate(
-          lessons.length,
-              (index) {
-            final dynamic rawLesson =
-            lessons[index];
-
-            if (rawLesson is! Map) {
-              return const SizedBox();
-            }
-
-            final Map<String, dynamic>
-            lesson =
-            Map<String, dynamic>.from(
-              rawLesson,
-            );
-
-            return _buildLessonRow(
-              lesson,
-              moduleId,
-              index,
-            );
-          },
-        ),
-
-        if (quiz is Map)
-          _buildQuizRow(
-            Map<String, dynamic>.from(
-              quiz,
-            ),
-            moduleId,
-          ),
-      ],
-    );
-  }
-
-// --------------------------------------------------
-// LESSON ROW
-// --------------------------------------------------
-
-  Widget _buildLessonRow(
-      Map<String, dynamic> lesson,
-      int moduleId,
-      int lessonIndex,
-      ) {
-    final String lessonId =
-        lesson['id']?.toString() ?? '';
-
-    final String title =
-        lesson['title']?.toString() ?? '';
-
-    final String duration =
-        lesson['time']?.toString() ??
-            lesson['duration']?.toString() ??
-            '';
-
-    bool completed = false;
-    bool current = false;
-
-    if (moduleId == 1) {
-      completed = true;
-    }
-
-    if (moduleId == 2) {
-      if (lessonId == '2.1') {
-        completed = true;
-      }
-
-      if (lessonId == '2.2') {
-        current = true;
-      }
-    }
-
-    return GestureDetector(
-      behavior:
-      HitTestBehavior.opaque,
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => Page7(
-              lessonIndex:
-              _getGlobalLessonIndex(
-                moduleId,
-                lessonIndex,
-              ),
-            ),
-          ),
-        );
-      },
-      child: Container(
-        height: 42,
-        margin:
-        const EdgeInsets.symmetric(
-          horizontal: 24,
-        ),
-        decoration: BoxDecoration(
-          color: current
-              ? currentBlue
-              : Colors.transparent,
-          borderRadius:
-          BorderRadius.circular(8),
-        ),
-        child: Row(
-          children: [
-            const SizedBox(width: 3),
-
-            _lessonIcon(
-              completed: completed,
-              current: current,
-            ),
-
-            const SizedBox(width: 14),
-
-            Expanded(
-              child: Text(
-                '$lessonId: $title',
-                maxLines: 1,
-                overflow:
-                TextOverflow.ellipsis,
-                style:
-                GoogleFonts.poppins(
-                  color: current
-                      ? blue
-                      : const Color(
-                    0xFF5F6063,
-                  ),
-                  fontSize: 13.5,
-                  fontWeight:
-                  FontWeight.w400,
-                ),
-              ),
-            ),
-
-            const SizedBox(width: 8),
-
-            Text(
-              duration,
-              style:
-              GoogleFonts.poppins(
-                color: const Color(
-                  0xFF656565,
-                ),
-                fontSize: 12.5,
-                fontWeight:
-                FontWeight.w400,
-              ),
-            ),
-
-            const SizedBox(width: 3),
-          ],
-        ),
-      ),
-    );
-  }
-
-// --------------------------------------------------
-// LESSON ICON
-// --------------------------------------------------
-
-  Widget _lessonIcon({
-    required bool completed,
-    required bool current,
-  }) {
-    if (completed) {
-      return const Icon(
-        Icons.check,
-        color: green,
-        size: 23,
-      );
-    }
-
-    if (current) {
-      return const Icon(
-        Icons.play_circle_outline,
-        color: blue,
-        size: 26,
-      );
-    }
-
-    return const Icon(
-      Icons.circle_outlined,
-      color: Color(0xFF8B8D90),
-      size: 25,
-    );
-  }
-
-// --------------------------------------------------
-// QUIZ
-// --------------------------------------------------
-
   Widget _buildQuizRow(
       Map<String, dynamic> quiz,
       int moduleId,
+      bool moduleCompleted,
       ) {
-    final String title =
-        quiz['title']?.toString() ??
-            'Module $moduleId Assessment Quiz';
+    final title = quiz['title']?.toString() ??
+        (moduleId == 4
+            ? 'Final Quiz'
+            : 'Module $moduleId Assessment Quiz');
 
-    final String questions =
-        quiz['questions']?.toString() ??
-            '10 Qs';
+    final questions =
+        '${quiz['questions'] ?? (moduleId == 4 ? 30 : 10)} Qs';
 
-    final bool locked =
-        quiz['locked'] == true;
+    final quizCompleted =
+    Page8.completedQuizModules.contains(moduleId);
 
-    return GestureDetector(
-      behavior:
-      HitTestBehavior.opaque,
-      onTap: locked
-          ? null
-          : () {
-        Navigator.push(
+    // Quiz unlocks only after every lesson in this module is complete.
+    final quizUnlocked = moduleCompleted;
+
+    return InkWell(
+      onTap: quizUnlocked
+          ? () async {
+        if (moduleId == 4) {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const FinalExamIntroScreen(),
+            ),
+          );
+
+          if (mounted) setState(() {});
+          return;
+        }
+
+        final result = await Navigator.push(
           context,
           MaterialPageRoute(
             builder: (_) => Page10(
-              moduleNumber:
-              moduleId,
-            ),
-          ),
-        );
-      },
-      child: Container(
-        height: 43,
-        margin:
-        const EdgeInsets.fromLTRB(
-          24,
-          2,
-          24,
-          8,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.help_outline,
-              color: locked
-                  ? lockedGrey
-                  : const Color(
-                0xFF65676A,
-              ),
-              size: 24,
-            ),
-
-            const SizedBox(width: 14),
-
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow:
-                TextOverflow.ellipsis,
-                style:
-                GoogleFonts.poppins(
-                  color: locked
-                      ? lockedGrey
-                      : const Color(
-                    0xFF505154,
-                  ),
-                  fontSize: 13.5,
-                  fontWeight:
-                  FontWeight.w400,
-                ),
-              ),
-            ),
-
-            Text(
-              questions,
-              style:
-              GoogleFonts.poppins(
-                color: locked
-                    ? lockedGrey
-                    : const Color(
-                  0xFF707174,
-                ),
-                fontSize: 12.5,
-                fontWeight:
-                FontWeight.w400,
-              ),
-            ),
-
-            const SizedBox(width: 3),
-          ],
-        ),
-      ),
-    );
-  }
-
-// --------------------------------------------------
-// LOCKED MODULE
-// --------------------------------------------------
-
-  Widget _buildLockedModule({
-    required int moduleId,
-    required String title,
-  }) {
-    return GestureDetector(
-      behavior:
-      HitTestBehavior.opaque,
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => Page9(
               moduleNumber: moduleId,
             ),
           ),
         );
-      },
+
+        if (!mounted) return;
+
+        if (result == true) {
+          await Page8.markQuizCompleted(moduleId);
+        }
+
+        if (mounted) setState(() {});
+      }
+          : null,
       child: Container(
-        height: 67,
-        padding:
-        const EdgeInsets.symmetric(
-          horizontal: 25,
-        ),
-        decoration: BoxDecoration(
-          color:
-          const Color(0xFFF7F8F9),
-          borderRadius:
-          BorderRadius.circular(18),
-          border: Border.all(
-            color: borderGrey,
-            width: 1.2,
-          ),
-        ),
+        height: 48,
+        margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           children: [
-            const Icon(
-              Icons.lock_outline,
-              color: lockedGrey,
-              size: 29,
+            Icon(
+              quizCompleted
+                  ? Icons.check_circle
+                  : quizUnlocked
+                  ? Icons.quiz_outlined
+                  : Icons.lock_outline,
+              color: quizCompleted
+                  ? green
+                  : quizUnlocked
+                  ? blue
+                  : lockedGrey,
+              size: 23,
             ),
-
-            const SizedBox(width: 14),
-
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Module $moduleId: $title',
-                maxLines: 1,
-                overflow:
-                TextOverflow.ellipsis,
-                style:
-                GoogleFonts.poppins(
-                  color: lockedGrey,
-                  fontSize: 15.5,
-                  fontWeight:
-                  FontWeight.w600,
+                title,
+                style: GoogleFonts.poppins(
+                  color: quizUnlocked ? darkText : lockedGrey,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-
             Text(
-              'Locked',
-              style:
-              GoogleFonts.poppins(
-                color: lockedGrey,
-                fontSize: 14,
-                fontWeight:
-                FontWeight.w400,
+              questions,
+              style: GoogleFonts.poppins(
+                color: quizUnlocked ? blue : lockedGrey,
+                fontSize: 11.5,
               ),
             ),
           ],
         ),
       ),
     );
-  }
-
-// --------------------------------------------------
-// GLOBAL LESSON INDEX
-// --------------------------------------------------
-
-  int _getGlobalLessonIndex(
-      int moduleId,
-      int lessonIndex,
-      ) {
-    if (moduleId == 1) {
-      return lessonIndex;
-    }
-
-    if (moduleId == 2) {
-      return 3 + lessonIndex;
-    }
-
-    if (moduleId == 3) {
-      return 7 + lessonIndex;
-    }
-
-    if (moduleId == 4) {
-      return 10 + lessonIndex;
-    }
-
-    return lessonIndex;
-  }
-
-// --------------------------------------------------
-// MODULE TITLE CLEAN
-// --------------------------------------------------
-
-  String _cleanModuleTitle(
-      String title,
-      int moduleId,
-      ) {
-    final String prefix =
-        'Module $moduleId: ';
-
-    if (title.startsWith(prefix)) {
-      return title.substring(
-        prefix.length,
-      );
-    }
-
-    return title;
-  }
-
-// --------------------------------------------------
-// PROGRESS
-// --------------------------------------------------
-
-  int _getProgress(
-      Map<String, dynamic> page8,
-      ) {
-    if (page8['progressValue'] is num) {
-      final double value =
-      (page8['progressValue'] as num)
-          .toDouble();
-
-      return (value * 100)
-          .round()
-          .clamp(0, 100);
-    }
-
-    final String percent =
-        page8['progressPercent']
-            ?.toString() ??
-            '';
-
-    final match =
-    RegExp(r'(\d+)')
-        .firstMatch(percent);
-
-    if (match != null) {
-      return int.tryParse(
-        match.group(1)!,
-      ) ??
-          65;
-    }
-
-    return 65;
-  }
-
-// --------------------------------------------------
-// COMPLETED LESSONS
-// --------------------------------------------------
-
-  int _getCompletedLessons(
-      Map<String, dynamic> page8,
-      ) {
-    final String text =
-        page8['lessonsFinished']
-            ?.toString() ??
-            '';
-
-    final match =
-    RegExp(r'(\d+)\s+of')
-        .firstMatch(text);
-
-    if (match != null) {
-      return int.tryParse(
-        match.group(1)!,
-      ) ??
-          8;
-    }
-
-    return 8;
-  }
-
-// --------------------------------------------------
-// TOTAL LESSONS
-// --------------------------------------------------
-
-  int _getTotalLessons(
-      Map<String, dynamic> page8,
-      ) {
-    final String text =
-        page8['lessonsFinished']
-            ?.toString() ??
-            '';
-
-    final match =
-    RegExp(r'of\s+(\d+)')
-        .firstMatch(text);
-
-    if (match != null) {
-      return int.tryParse(
-        match.group(1)!,
-      ) ??
-          12;
-    }
-
-    return 12;
-  }
-
-// --------------------------------------------------
-// INTEGER
-// --------------------------------------------------
-
-  int _toInt(
-      dynamic value,
-      int fallback,
-      ) {
-    if (value is int) {
-      return value;
-    }
-
-    if (value is num) {
-      return value.toInt();
-    }
-
-    return int.tryParse(
-      value?.toString() ?? '',
-    ) ??
-        fallback;
   }
 }

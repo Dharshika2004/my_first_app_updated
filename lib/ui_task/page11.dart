@@ -1,7 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'page10.dart';
 import 'page12.dart';
 import 'app_header.dart';
 
@@ -13,11 +13,7 @@ class Page11 extends StatefulWidget {
   final int incorrectAnswers;
   final int skippedQuestions;
   final bool isPassed;
-
-  // Current attempt number.
   final int attemptNumber;
-
-  // All answers from Page10.
   final List<int?> userAnswers;
 
   const Page11({
@@ -47,53 +43,31 @@ class _Page11State extends State<Page11> {
   void initState() {
     super.initState();
 
-    currentAttempt = widget.attemptNumber;
-
-    if (currentAttempt > 3) {
-      currentAttempt = 3;
-    }
-
-    if (currentAttempt < 1) {
-      currentAttempt = 1;
-    }
+    currentAttempt = widget.attemptNumber.clamp(1, 3);
   }
 
-  // ============================================================
-  // PAGE 12
-  // ============================================================
-
+  // PAGE 12 - REVIEW ANSWERS
   void _goToPage12(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => Page12(
-          userAnswers:
-          List<int?>.from(widget.userAnswers),
+          userAnswers: List<int?>.from(widget.userAnswers),
         ),
       ),
     );
   }
 
-  // ============================================================
-  // RETAKE
-  // ============================================================
-
+  // RETAKE QUIZ
   void _retryQuiz(BuildContext context) {
     if (currentAttempt >= 3) {
       return;
     }
 
-    // Page10 will create the next fresh attempt.
-    Navigator.pop(
-      context,
-      'retake',
-    );
+    Navigator.pop(context, 'retake');
   }
 
-  // ============================================================
   // POPPINS
-  // ============================================================
-
   TextStyle _poppins({
     double size = 14,
     FontWeight weight = FontWeight.w400,
@@ -108,57 +82,53 @@ class _Page11State extends State<Page11> {
     );
   }
 
-  // ============================================================
   // HEADER
-  // ============================================================
-
   Widget _header(BuildContext context) {
     return Container(
       height: 72,
+      width: double.infinity,
       color: Colors.black,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 24,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
-              Navigator.pop(context);
+              Navigator.pop(context, 'module');
             },
             child: const SizedBox(
-              width: 25,
-              height: 40,
+              width: 28,
+              height: 50,
               child: Icon(
-                Icons.arrow_back_ios_new,
+                Icons.arrow_back,
                 color: Colors.white,
-                size: 21,
+                size: 22,
               ),
             ),
           ),
-          const SizedBox(width: 14),
-          Text(
-            'Quiz',
-            style: _poppins(
-              size: 22,
-              weight: FontWeight.w600,
-              color: Colors.white,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Quiz',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          const Spacer(),
           const AppNotificationButton(
             color: Colors.white,
-            iconSize: 29,
+            iconSize: 24,
           ),
         ],
       ),
     );
   }
 
-  // ============================================================
   // RESULT ICON
-  // ============================================================
-
   Widget _resultIcon() {
     final Color iconColor = widget.isPassed
         ? const Color(0xFF35B77A)
@@ -176,9 +146,7 @@ class _Page11State extends State<Page11> {
       ),
       child: Center(
         child: Icon(
-          widget.isPassed
-              ? Icons.check
-              : Icons.close,
+          widget.isPassed ? Icons.check : Icons.close,
           color: iconColor,
           size: 40,
         ),
@@ -186,10 +154,7 @@ class _Page11State extends State<Page11> {
     );
   }
 
-  // ============================================================
   // SCORE CARD
-  // ============================================================
-
   Widget _scoreCard() {
     return Container(
       width: double.infinity,
@@ -200,12 +165,10 @@ class _Page11State extends State<Page11> {
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-        BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(17),
         boxShadow: [
           BoxShadow(
-            color:
-            Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -250,7 +213,7 @@ class _Page11State extends State<Page11> {
                 ),
               ),
               Text(
-                'Required: 50% (5/${widget.totalQuestions})',
+                'Required: 50% (${(widget.totalQuestions / 2).ceil()}/${widget.totalQuestions})',
                 style: _poppins(
                   size: 12,
                   color: Colors.grey.shade600,
@@ -263,10 +226,7 @@ class _Page11State extends State<Page11> {
     );
   }
 
-  // ============================================================
   // SUMMARY ROW
-  // ============================================================
-
   Widget _summaryRow({
     required IconData icon,
     required Color iconColor,
@@ -319,14 +279,10 @@ class _Page11State extends State<Page11> {
     );
   }
 
-  // ============================================================
   // QUIZ SUMMARY
-  // ============================================================
-
   Widget _quizSummary() {
     return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'QUIZ SUMMARY',
@@ -344,12 +300,10 @@ class _Page11State extends State<Page11> {
           ),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius:
-            BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(17),
             boxShadow: [
               BoxShadow(
-                color:
-                Colors.black.withOpacity(0.04),
+                color: Colors.black.withOpacity(0.04),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -359,29 +313,23 @@ class _Page11State extends State<Page11> {
             children: [
               _summaryRow(
                 icon: Icons.check,
-                iconColor:
-                const Color(0xFF35B77A),
+                iconColor: const Color(0xFF35B77A),
                 title: 'Correct Answers',
-                value:
-                widget.correctAnswers,
+                value: widget.correctAnswers,
                 divider: true,
               ),
               _summaryRow(
                 icon: Icons.close,
-                iconColor:
-                const Color(0xFFD94B4B),
+                iconColor: const Color(0xFFD94B4B),
                 title: 'Incorrect Answers',
-                value:
-                widget.incorrectAnswers,
+                value: widget.incorrectAnswers,
                 divider: true,
               ),
               _summaryRow(
                 icon: Icons.remove,
-                iconColor:
-                Colors.grey.shade600,
+                iconColor: Colors.grey.shade600,
                 title: 'Skipped Questions',
-                value:
-                widget.skippedQuestions,
+                value: widget.skippedQuestions,
                 divider: false,
               ),
             ],
@@ -391,21 +339,16 @@ class _Page11State extends State<Page11> {
     );
   }
 
-  // ============================================================
-  // ATTEMPTS
-  // ============================================================
-
+  // ATTEMPTS REMAINING
   Widget _attempts() {
-    if (currentAttempt >= 3) {
+    if (widget.isPassed || currentAttempt >= 3) {
       return const SizedBox.shrink();
     }
 
-    final int remaining =
-        3 - currentAttempt;
+    final int remaining = 3 - currentAttempt;
 
     return Row(
-      mainAxisAlignment:
-      MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Icon(
           Icons.info_outline,
@@ -427,14 +370,9 @@ class _Page11State extends State<Page11> {
     );
   }
 
-  // ============================================================
   // PRIMARY BUTTON
-  // ============================================================
-
-  Widget _primaryButton(
-      BuildContext context) {
-    final bool lastAttempt =
-        currentAttempt >= 3;
+  Widget _primaryButton(BuildContext context) {
+    final bool lastAttempt = currentAttempt >= 3;
 
     return SizedBox(
       width: double.infinity,
@@ -442,13 +380,14 @@ class _Page11State extends State<Page11> {
       child: ElevatedButton(
         onPressed: () {
           if (widget.isPassed) {
-            _goToPage12(context);
+            // Pass: Return to Page10.
+            // Page10 will return the result to Page8.
+            Navigator.pop(context, 'module');
           } else if (lastAttempt) {
-            Navigator.pop(
-              context,
-              'module',
-            );
+            // Third failure: Stop retakes.
+            Navigator.pop(context, 'module');
           } else {
+            // Failure: Start next attempt.
             _retryQuiz(context);
           }
         },
@@ -457,10 +396,8 @@ class _Page11State extends State<Page11> {
           foregroundColor: Colors.white,
           elevation: 0,
           padding: EdgeInsets.zero,
-          shape:
-          RoundedRectangleBorder(
-            borderRadius:
-            BorderRadius.circular(27),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(27),
           ),
         ),
         child: Text(
@@ -479,12 +416,8 @@ class _Page11State extends State<Page11> {
     );
   }
 
-  // ============================================================
   // REVIEW BUTTON
-  // ============================================================
-
-  Widget _reviewButton(
-      BuildContext context) {
+  Widget _reviewButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 52,
@@ -497,10 +430,8 @@ class _Page11State extends State<Page11> {
           foregroundColor: Colors.black,
           elevation: 0,
           padding: EdgeInsets.zero,
-          shape:
-          RoundedRectangleBorder(
-            borderRadius:
-            BorderRadius.circular(27),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(27),
           ),
         ),
         child: Text(
@@ -515,19 +446,12 @@ class _Page11State extends State<Page11> {
     );
   }
 
-  // ============================================================
   // BACK TO MODULE
-  // ============================================================
-
-  Widget _backToModule(
-      BuildContext context) {
+  Widget _backToModule(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        Navigator.pop(
-          context,
-          'module',
-        );
+        Navigator.pop(context, 'module');
       },
       child: Text(
         'Back to Module',
@@ -536,27 +460,21 @@ class _Page11State extends State<Page11> {
           weight: FontWeight.w500,
           color: Colors.grey.shade700,
         ).copyWith(
-          decoration:
-          TextDecoration.underline,
+          decoration: TextDecoration.underline,
           decorationThickness: 1.2,
         ),
       ),
     );
   }
 
-  // ============================================================
   // FIXED CONTENT
-  // ============================================================
-
-  Widget _fixedContent(
-      BuildContext context) {
+  Widget _fixedContent(BuildContext context) {
     return Container(
       width: 390,
       height: 760,
       decoration: const BoxDecoration(
         color: lightBg,
-        borderRadius:
-        BorderRadius.vertical(
+        borderRadius: BorderRadius.vertical(
           top: Radius.circular(32),
         ),
       ),
@@ -569,9 +487,7 @@ class _Page11State extends State<Page11> {
       child: Column(
         children: [
           _resultIcon(),
-
           const SizedBox(height: 17),
-
           Text(
             widget.isPassed
                 ? 'Quiz Passed!'
@@ -585,9 +501,7 @@ class _Page11State extends State<Page11> {
                   : const Color(0xFFD94B4B),
             ),
           ),
-
           const SizedBox(height: 6),
-
           Text(
             widget.isPassed
                 ? 'Congratulations! You have passed the quiz'
@@ -598,39 +512,24 @@ class _Page11State extends State<Page11> {
               color: Colors.grey.shade600,
             ),
           ),
-
           const SizedBox(height: 20),
-
           _scoreCard(),
-
           const SizedBox(height: 20),
-
           _quizSummary(),
-
           const Spacer(),
-
           _attempts(),
-
           const SizedBox(height: 16),
-
           _primaryButton(context),
-
           const SizedBox(height: 12),
-
           _reviewButton(context),
-
           const SizedBox(height: 14),
-
           _backToModule(context),
         ],
       ),
     );
   }
 
-  // ============================================================
   // BUILD
-  // ============================================================
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -640,20 +539,14 @@ class _Page11State extends State<Page11> {
         child: Column(
           children: [
             _header(context),
-
             Expanded(
               child: LayoutBuilder(
-                builder: (
-                    context,
-                    constraints,
-                    ) {
+                builder: (context, constraints) {
                   return Center(
                     child: FittedBox(
                       fit: BoxFit.contain,
-                      alignment:
-                      Alignment.topCenter,
-                      child:
-                      _fixedContent(context),
+                      alignment: Alignment.topCenter,
+                      child: _fixedContent(context),
                     ),
                   );
                 },

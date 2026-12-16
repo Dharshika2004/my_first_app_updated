@@ -1,7 +1,9 @@
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ui_loader.dart';
 import 'page11.dart';
@@ -9,17 +11,12 @@ import 'app_header.dart';
 
 class Page10 extends StatefulWidget {
   final int moduleNumber;
-
-  // Attempt number:
-  // First attempt = 1
-  // Retake = 2
-  // Retake again = 3
   final int attemptNumber;
 
   const Page10({
     super.key,
     required this.moduleNumber,
-    this.attemptNumber = 1,
+    this.attemptNumber = 0,
   });
 
   @override
@@ -34,15 +31,12 @@ class _Page10State extends State<Page10> {
   List<dynamic> questions = [];
 
   bool isLoading = true;
+  bool isSubmitting = false;
 
   int currentQuestion = 0;
   int? selectedAnswer;
 
   late int attemptsUsed;
-
-  // ============================================================
-  // ALL USER ANSWERS
-  // ============================================================
 
   List<int?> userAnswers = [];
 
@@ -52,31 +46,22 @@ class _Page10State extends State<Page10> {
   bool timeUp = false;
   bool timeUpDialogShown = false;
 
+  String get _attemptKey =>
+      'quiz_attempts_module_${widget.moduleNumber}';
+
   @override
   void initState() {
     super.initState();
 
     attemptsUsed = widget.attemptNumber;
 
-    if (attemptsUsed < 1) {
-      attemptsUsed = 1;
-    }
-
-    if (attemptsUsed > 3) {
-      attemptsUsed = 3;
-    }
-
-    // Always start from Question 1
     currentQuestion = 0;
     selectedAnswer = null;
 
     _loadQuizData();
-    _startTimer();
   }
 
-  // ============================================================
   // TIMER
-  // ============================================================
 
   void _startTimer() {
     timer?.cancel();
@@ -84,7 +69,7 @@ class _Page10State extends State<Page10> {
     timer = Timer.periodic(
       const Duration(seconds: 1),
           (_) {
-        if (!mounted) return;
+        if (!mounted || isSubmitting) return;
 
         if (remainingSeconds > 0) {
           setState(() {
@@ -99,9 +84,7 @@ class _Page10State extends State<Page10> {
     );
   }
 
-  // ============================================================
   // LOAD QUIZ DATA
-  // ============================================================
 
   Future<void> _loadQuizData() async {
     try {
@@ -110,18 +93,78 @@ class _Page10State extends State<Page10> {
       if (!mounted) return;
 
       final Map<String, dynamic> loadedPageData =
-      Map<String, dynamic>.from(
-        data['page10'] ?? {},
-      );
+      Map<String, dynamic>.from(data['page10'] ?? {});
 
       final List<dynamic> loadedQuestions =
-          loadedPageData['questions'] ?? [];
+      List<dynamic>.from(
+        loadedPageData['questions'] ?? [],
+      );
+
+      if (loadedQuestions.isEmpty) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+
+      final int savedAttempts = prefs.getInt(_attemptKey) ?? 0;
+
+      final int nextAttempt = widget.attemptNumber > 0
+          ? widget.attemptNumber
+          : savedAttempts + 1;
+
+      // Maximum 3 attempts per module.
+
+      if (nextAttempt > 3) {
+        if (!mounted) return;
+
+        setState(() {
+          pageData = loadedPageData;
+          questions = loadedQuestions;
+          isLoading = false;
+        });
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) {
+              return AlertDialog(
+                title: const Text('Attempts Completed'),
+                content: const Text(
+                  'You have used all 3 attempts for this module. '
+                      'The next module remains locked.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                      Navigator.pop(context, false);
+                    },
+                    child: const Text('OK'),
+                  ),
+                ],
+              );
+            },
+          );
+        });
+
+        return;
+      }
+
+      await prefs.setInt(_attemptKey, nextAttempt);
+
+      if (!mounted) return;
 
       setState(() {
+        attemptsUsed = nextAttempt;
         pageData = loadedPageData;
         questions = loadedQuestions;
 
-        // One answer slot for every question
         userAnswers = List<int?>.filled(
           loadedQuestions.length,
           null,
@@ -129,6 +172,10 @@ class _Page10State extends State<Page10> {
 
         isLoading = false;
       });
+
+      // Start timer after loading.
+
+      _startTimer();
     } catch (e) {
       if (!mounted) return;
 
@@ -138,14 +185,12 @@ class _Page10State extends State<Page10> {
     }
   }
 
-  // ============================================================
   // TIME UP
-  // ============================================================
 
   void _timeUp() {
-    timer?.cancel();
+    if (timeUp || isSubmitting) return;
 
-    if (!mounted) return;
+    timer?.cancel();
 
     setState(() {
       timeUp = true;
@@ -155,63 +200,62 @@ class _Page10State extends State<Page10> {
     if (!timeUpDialogShown) {
       timeUpDialogShown = true;
 
-      WidgetsBinding.instance.addPostFrameCallback(
-            (_) {
-          if (!mounted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
 
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) {
-              return AlertDialog(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                title: Row(
-                  children: [
-                    const Icon(
-                      Icons.timer_off_outlined,
-                      color: Colors.red,
-                      size: 24,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      "Time's Up!",
-                      style: GoogleFonts.poppins(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                content: Text(
-                  "Your 3-minute quiz time has ended.\n\n"
-                      "You can no longer answer the questions.",
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    height: 1.4,
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Row(
+                children: [
+                  const Icon(
+                    Icons.timer_off_outlined,
+                    color: Colors.red,
+                    size: 24,
                   ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      "OK",
-                      style: GoogleFonts.poppins(
-                        color: blue,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Time's Up!",
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
-              );
-            },
-          );
-        },
-      );
+              ),
+              content: Text(
+                "Your 3-minute quiz time has ended.\n\n"
+                    "Your answers will now be submitted.",
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    _submitQuiz();
+                  },
+                  child: Text(
+                    "OK",
+                    style: GoogleFonts.poppins(
+                      color: blue,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      });
     }
   }
 
@@ -221,9 +265,7 @@ class _Page10State extends State<Page10> {
     super.dispose();
   }
 
-  // ============================================================
   // TIMER TEXT
-  // ============================================================
 
   String get timerText {
     final minutes = remainingSeconds ~/ 60;
@@ -232,57 +274,47 @@ class _Page10State extends State<Page10> {
     return '$minutes:${seconds.toString().padLeft(2, '0')}';
   }
 
-  // ============================================================
   // OPTION SELECTION
-  // ============================================================
 
   void _handleOptionSelection(int index) {
-    if (timeUp) return;
+    if (timeUp || isSubmitting) return;
 
     setState(() {
       selectedAnswer = index;
 
-      // IMPORTANT:
-      // Save answer permanently for this question.
       if (currentQuestion < userAnswers.length) {
         userAnswers[currentQuestion] = index;
       }
     });
   }
 
-  // ============================================================
-  // NEXT QUESTION / SUBMIT
-  // ============================================================
+  // NEXT QUESTION
 
   Future<void> _nextQuestion() async {
-    if (timeUp) return;
+    if (isSubmitting || questions.isEmpty) return;
 
-    if (questions.isEmpty) return;
-
-    // Save current answer before moving
-    if (currentQuestion < userAnswers.length) {
+    if (!timeUp && currentQuestion < userAnswers.length) {
       userAnswers[currentQuestion] = selectedAnswer;
     }
 
-    // ==========================================================
-    // NEXT QUESTION
-    // ==========================================================
-
-    if (currentQuestion < questions.length - 1) {
+    if (currentQuestion < questions.length - 1 && !timeUp) {
       setState(() {
         currentQuestion++;
-
-        // Restore answer if this question was already answered.
         selectedAnswer = userAnswers[currentQuestion];
       });
 
       return;
     }
 
-    // ==========================================================
-    // QUIZ COMPLETED
-    // ==========================================================
+    await _submitQuiz();
+  }
 
+  // SUBMIT QUIZ
+
+  Future<void> _submitQuiz() async {
+    if (isSubmitting || questions.isEmpty) return;
+
+    isSubmitting = true;
     timer?.cancel();
 
     final int totalQuestions = questions.length;
@@ -297,15 +329,12 @@ class _Page10State extends State<Page10> {
         answeredCount++;
 
         final Map<String, dynamic> question =
-        Map<String, dynamic>.from(
-          questions[i],
-        );
+        Map<String, dynamic>.from(questions[i]);
 
         final int correctAnswer =
             int.tryParse(
               question['correctAnswer']?.toString() ?? '',
-            ) ??
-                -1;
+            ) ?? -1;
 
         if (answer == correctAnswer) {
           correctCount++;
@@ -313,8 +342,7 @@ class _Page10State extends State<Page10> {
       }
     }
 
-    final int incorrectCount =
-        answeredCount - correctCount;
+    final int incorrectCount = answeredCount - correctCount;
 
     final int skippedCount =
         totalQuestions - answeredCount;
@@ -323,15 +351,12 @@ class _Page10State extends State<Page10> {
         ? 0
         : ((correctCount / totalQuestions) * 100).round();
 
-    // ==========================================================
-    // PASS = 5 / 10
-    // ==========================================================
+    // PASS MARK: 50%
 
-    final bool isPassed = correctCount >= 5;
+    final bool isPassed =
+        correctCount >= (totalQuestions / 2).ceil();
 
-    // ==========================================================
-    // OPEN PAGE 11
-    // ==========================================================
+    // OPEN RESULT PAGE
 
     final result = await Navigator.push(
       context,
@@ -344,12 +369,7 @@ class _Page10State extends State<Page10> {
           incorrectAnswers: incorrectCount,
           skippedQuestions: skippedCount,
           isPassed: isPassed,
-
-          // Current attempt
           attemptNumber: attemptsUsed,
-
-          // IMPORTANT:
-          // Send all answers to Page11.
           userAnswers: List<int?>.from(userAnswers),
         ),
       ),
@@ -357,40 +377,38 @@ class _Page10State extends State<Page10> {
 
     if (!mounted) return;
 
-    // ==========================================================
     // RETAKE
-    // ==========================================================
 
     if (result == 'retake') {
-      final int nextAttempt = attemptsUsed + 1;
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => Page10(
-            key: UniqueKey(),
-            moduleNumber: widget.moduleNumber,
-            attemptNumber: nextAttempt,
+      if (attemptsUsed < 3) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => Page10(
+              key: UniqueKey(),
+              moduleNumber: widget.moduleNumber,
+              attemptNumber: attemptsUsed + 1,
+            ),
           ),
-        ),
-      );
+        );
+      } else {
+        Navigator.pop(context, false);
+      }
 
       return;
     }
 
-    // ==========================================================
     // BACK TO MODULE
-    // ==========================================================
 
     if (result == 'module') {
       Navigator.pop(context, isPassed);
       return;
     }
+
+    isSubmitting = false;
   }
 
-  // ============================================================
   // BUILD
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -421,12 +439,15 @@ class _Page10State extends State<Page10> {
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: _loadQuizData,
+                onPressed: () {
+                  setState(() {
+                    isLoading = true;
+                  });
+                  _loadQuizData();
+                },
                 child: Text(
                   'Retry',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                  ),
+                  style: GoogleFonts.poppins(fontSize: 13),
                 ),
               ),
             ],
@@ -498,8 +519,7 @@ class _Page10State extends State<Page10> {
                                         maxLines: 1,
                                         overflow:
                                         TextOverflow.ellipsis,
-                                        style:
-                                        GoogleFonts.poppins(
+                                        style: GoogleFonts.poppins(
                                           fontSize: 22,
                                           fontWeight:
                                           FontWeight.w800,
@@ -510,8 +530,7 @@ class _Page10State extends State<Page10> {
                                       const SizedBox(height: 3),
                                       Text(
                                         'Question ${currentQuestion + 1} of ${questions.length}',
-                                        style:
-                                        GoogleFonts.poppins(
+                                        style: GoogleFonts.poppins(
                                           fontSize: 13,
                                           fontWeight:
                                           FontWeight.w400,
@@ -534,28 +553,22 @@ class _Page10State extends State<Page10> {
                             ClipRRect(
                               borderRadius:
                               BorderRadius.circular(8),
-                              child:
-                              LinearProgressIndicator(
-                                value:
-                                (currentQuestion + 1) /
+                              child: LinearProgressIndicator(
+                                value: (currentQuestion + 1) /
                                     questions.length,
                                 minHeight: 6,
                                 backgroundColor:
                                 const Color(0xFFE1E1E4),
                                 valueColor:
                                 const AlwaysStoppedAnimation<
-                                    Color>(
-                                  blue,
-                                ),
+                                    Color>(blue),
                               ),
                             ),
 
                             const SizedBox(height: 14),
 
                             _questionBox(
-                              question['question']
-                                  ?.toString() ??
-                                  '',
+                              question['question']?.toString() ?? '',
                             ),
 
                             const SizedBox(height: 12),
@@ -571,8 +584,7 @@ class _Page10State extends State<Page10> {
                                     ),
                                     child: _option(
                                       index,
-                                      options[index]
-                                          .toString(),
+                                      options[index].toString(),
                                     ),
                                   );
                                 },
@@ -598,58 +610,59 @@ class _Page10State extends State<Page10> {
     );
   }
 
-  // ============================================================
   // HEADER
-  // ============================================================
 
   Widget _header(String title) {
-    return SizedBox(
-      height: 62,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-        ),
-        child: Row(
-          children: [
-            IconButton(
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(
-                minWidth: 34,
-                minHeight: 34,
-              ),
-              icon: const Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 23,
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-              },
+    return Container(
+      width: double.infinity,
+      height: 72,
+      color: Colors.black,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          IconButton(
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(
+              minWidth: 24,
+              minHeight: 24,
             ),
-            const SizedBox(width: 5),
-            Text(
+            icon: const Icon(
+              Icons.arrow_back,
+              color: Colors.white,
+              size: 22,
+            ),
+            onPressed: () {
+              timer?.cancel();
+              Navigator.pop(context, false);
+            },
+          ),
+
+          const SizedBox(width: 8),
+
+          Expanded(
+            child: Text(
               title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(
                 color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
                 height: 1,
               ),
             ),
-            const Spacer(),
-            const AppNotificationButton(
-              color: Colors.white,
-              iconSize: 29,
-            ),
-          ],
-        ),
+          ),
+
+          const AppNotificationButton(
+            color: Colors.white,
+            iconSize: 24,
+          ),
+        ],
       ),
     );
   }
 
-  // ============================================================
-  // TIMER
-  // ============================================================
+  // TIMER BOX
 
   Widget _timerBox() {
     return Container(
@@ -668,8 +681,7 @@ class _Page10State extends State<Page10> {
         ),
       ),
       child: Row(
-        mainAxisAlignment:
-        MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.access_time_outlined,
@@ -684,8 +696,7 @@ class _Page10State extends State<Page10> {
             style: GoogleFonts.poppins(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color:
-              timeUp ? Colors.red : Colors.black,
+              color: timeUp ? Colors.red : Colors.black,
               height: 1,
             ),
           ),
@@ -694,9 +705,7 @@ class _Page10State extends State<Page10> {
     );
   }
 
-  // ============================================================
   // QUESTION BOX
-  // ============================================================
 
   Widget _questionBox(String text) {
     return Container(
@@ -734,19 +743,13 @@ class _Page10State extends State<Page10> {
     );
   }
 
-  // ============================================================
   // OPTION
-  // ============================================================
 
-  Widget _option(
-      int index,
-      String text,
-      ) {
-    final bool selected =
-        selectedAnswer == index;
+  Widget _option(int index, String text) {
+    final bool selected = selectedAnswer == index;
 
     return GestureDetector(
-      onTap: timeUp
+      onTap: timeUp || isSubmitting
           ? null
           : () {
         _handleOptionSelection(index);
@@ -756,16 +759,12 @@ class _Page10State extends State<Page10> {
         child: Container(
           width: double.infinity,
           height: 58,
-          padding:
-          const EdgeInsets.symmetric(
-            horizontal: 12,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: selected
                 ? const Color(0xFFEAF5FD)
                 : Colors.white,
-            borderRadius:
-            BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: selected
                   ? blue
@@ -783,9 +782,7 @@ class _Page10State extends State<Page10> {
                   border: Border.all(
                     color: selected
                         ? blue
-                        : const Color(
-                      0xFFD5D5D8,
-                    ),
+                        : const Color(0xFFD5D5D8),
                     width: 2,
                   ),
                 ),
@@ -794,23 +791,22 @@ class _Page10State extends State<Page10> {
                   child: Container(
                     width: 10,
                     height: 10,
-                    decoration:
-                    const BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: blue,
-                      shape:
-                      BoxShape.circle,
+                      shape: BoxShape.circle,
                     ),
                   ),
                 )
                     : null,
               ),
+
               const SizedBox(width: 10),
+
               Expanded(
                 child: Text(
                   text,
                   maxLines: 2,
-                  overflow:
-                  TextOverflow.ellipsis,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
                     fontSize: 13,
                     height: 1.2,
@@ -819,9 +815,7 @@ class _Page10State extends State<Page10> {
                         : FontWeight.w400,
                     color: selected
                         ? blue
-                        : const Color(
-                      0xFF3E4146,
-                    ),
+                        : const Color(0xFF3E4146),
                   ),
                 ),
               ),
@@ -832,9 +826,7 @@ class _Page10State extends State<Page10> {
     );
   }
 
-  // ============================================================
   // BOTTOM BAR
-  // ============================================================
 
   Widget _bottomBar(String buttonText) {
     return Container(
@@ -863,9 +855,7 @@ class _Page10State extends State<Page10> {
               color: Colors.white,
               shape: BoxShape.circle,
               border: Border.all(
-                color: const Color(
-                  0xFFD5D5D8,
-                ),
+                color: const Color(0xFFD5D5D8),
                 width: 1.5,
               ),
             ),
@@ -875,39 +865,35 @@ class _Page10State extends State<Page10> {
               color: Color(0xFF777A80),
             ),
           ),
+
           const SizedBox(width: 10),
+
           Expanded(
             child: SizedBox(
               height: 48,
               child: ElevatedButton(
                 onPressed:
                 (selectedAnswer == null ||
-                    timeUp)
+                    timeUp ||
+                    isSubmitting)
                     ? null
                     : _nextQuestion,
-                style:
-                ElevatedButton.styleFrom(
+                style: ElevatedButton.styleFrom(
                   backgroundColor: blue,
                   disabledBackgroundColor:
                   const Color(0xFF9BB5D5),
-                  foregroundColor:
-                  Colors.white,
+                  foregroundColor: Colors.white,
                   elevation: 0,
                   padding: EdgeInsets.zero,
-                  shape:
-                  RoundedRectangleBorder(
-                    borderRadius:
-                    BorderRadius.circular(
-                      25,
-                    ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
                   ),
                 ),
                 child: Text(
                   buttonText,
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    fontWeight:
-                    FontWeight.w700,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
                     height: 1,
                   ),
